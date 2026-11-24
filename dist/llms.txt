@@ -1,0 +1,35 @@
+# Sunset & Sail Travel
+
+> Vacation bundles built around a cruise: round-trip air, pre-cruise hotel, transfers and travel insurance priced as one estimate per person. Every booking is finalized by a human travel advisor; reply to quote requests within 1 business day.
+
+## Featured cruises
+Prices are per person, double occupancy, and are estimates, not offers. A written offer comes from the advisor. Every price below states when it was set and when it stops being valid; after that date, ask for current pricing.
+
+- [7-Night Eastern Caribbean — Oasis of the Seas](https://www.sunsetsailtravel.example/#featured-cruises): Royal Caribbean, from Miami, FL. Round-trip air, 1 pre-cruise hotel night, Port transfers, 7-night cruise cabin, Travel insurance. From $1,289 per person (interior cabin, from MIA); prices as of Oct 2, 2026, valid through Oct 31, 2026. Includes port expenses, taxes/fees and the mandatory advisor service fee.
+- [10-Night Alaska — Inside Passage & Glacier Bay — Norwegian Encore](https://www.sunsetsailtravel.example/#featured-cruises): Norwegian Cruise Line, from Seattle, WA. Round-trip air, 1 pre-cruise hotel night, Port transfers, 10-night cruise cabin, Travel insurance. From $2,390 per person (interior cabin, from SEA); prices as of Oct 2, 2026, valid through Oct 31, 2026. Includes port expenses, taxes/fees and the mandatory advisor service fee.
+- [12-Night Mediterranean Grand Tour — Valiant Lady](https://www.sunsetsailtravel.example/#featured-cruises): Virgin Voyages, from Barcelona, Spain. Round-trip air, 2 pre-cruise hotel nights, Port transfers, 12-night cruise cabin, Travel insurance. From $3,940 per person (interior cabin, from JFK); prices as of Oct 2, 2026, valid through Oct 31, 2026. Includes port expenses, taxes/fees and the mandatory advisor service fee.
+
+## Hotel + airfare bundles
+- [City Stay + Air](https://www.sunsetsailtravel.example/#hotel-air): Flights and a downtown hotel, bundled. Ideal for a long weekend or a pre-cruise night in the embarkation city. From $740 per person; prices as of Oct 2, 2026, valid through Oct 31, 2026.
+- [Pre-Cruise Hotel + Air](https://www.sunsetsailtravel.example/#hotel-air): Arrive a day early, rested and unrushed — with transfers timed to your sailing so nothing is left to chance. From $890 per person; prices as of Oct 2, 2026, valid through Oct 31, 2026.
+- [Land Escape + Air](https://www.sunsetsailtravel.example/#hotel-air): No ship required. Flights plus accommodation for an inland or coastal getaway, with tickets arranged where you want them. From $610 per person; prices as of Oct 2, 2026, valid through Oct 31, 2026.
+
+## Lodging preference
+- Visitors can state a lodging preference (Hotel / Resort; Motel; Either — show me the best value). It does not change the displayed estimate. If the visitor marks it as a requirement, the advisor will only offer that lodging type.
+
+## How it works
+- [Request a quote](https://www.sunsetsailtravel.example/#quote): share dates, departure city and preferences; your estimate updates as you adjust options.
+- Advisor reviews and replies within 1 business day with a written offer. No automatic booking or charging.
+
+## About the advisor
+[Your Full Name], Destination Travel Specialist | Founder. [Short bio placeholder: how you got into travel, destinations you know best, and what you love about planning vacations — 2–3 sentences.]
+Learn more: https://www.sunsetsailtravel.example/#about
+
+## Policies and contact
+- Quote data retained 90 days; deletion requests: privacy@sunsetsailtravel.example.
+- Contact: quotes@sunsetsailtravel.example · +1-555-014-7788 · Tampa, FL.
+
+## Machine-readable
+- [ai.json](https://www.sunsetsailtravel.example/ai.json): endpoints, fields and price-freshness contract
+- [media-kit.json](https://www.sunsetsailtravel.example/media-kit.json): brand facts and press assets
+- [Bundles API](https://www.sunsetsailtravel.example/v1/bundles): list_bundles — returns price_stale per item; expired prices are never served

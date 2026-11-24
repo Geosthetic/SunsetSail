@@ -1,0 +1,66 @@
+name: Weekly price sweep
+on:
+  schedule:
+    - cron: '0 13 * * 1'     # Mondays 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - id: status
+        run: node scripts/price-status.js
+
+      # ONE rolling issue, never one per cycle. Opens/updates it at T-14 and below,
+      # closes it when everything is fresh again.
+      - name: Upsert rolling issue
+        uses: actions/github-script@v7
+        env:
+          LEVEL: ${{ steps.status.outputs.level }}
+        with:
+          script: |
+            const fs = require('fs');
+            const s = JSON.parse(fs.readFileSync('price-status.json', 'utf8'));
+            const TITLE = 'Price refresh due';
+            const { owner, repo } = context.repo;
+            const open = (await github.rest.issues.listForRepo({ owner, repo, state: 'all', per_page: 100 }))
+              .data.find(i => !i.pull_request && i.title === TITLE);
+            const labels = { 'T-14': 'info', 'T-7': 'warning', 'T-3': 'urgent', 'T-0': 'expired' };
+            const body = [
+              `**Status: ${s.level}** — soonest expiry in ${s.minDaysLeft} day(s). Updated ${new Date().toISOString().slice(0,10)}.`,
+              '',
+              '| Item | Days left | Expires |', '|---|---|---|',
+              ...s.items.map(i => `| ${i.id} | ${i.daysLeft} | ${i.expires.slice(0,10)} |`),
+              '',
+              '**To refresh:** edit `data/bundles.json` — set each price, `asOf` and `expires` — then commit.',
+              s.level === 'T-0' ? '**Prices have expired: the site shows "Request current pricing" and production builds fail until refreshed.**' : '',
+              s.mockData ? '\n⚠️ `mockData` is still true.' : ''
+            ].join('\n');
+            if (s.level === 'ok') {
+              if (open && open.state === 'open') await github.rest.issues.update({ owner, repo, issue_number: open.number, state: 'closed' });
+              return;
+            }
+            if (open) {
+              await github.rest.issues.update({ owner, repo, issue_number: open.number, state: 'open', body, labels: [labels[s.level]] });
+              if (['T-3', 'T-0'].includes(s.level)) await github.rest.issues.createComment({ owner, repo, issue_number: open.number, body: `Escalated to **${s.level}**.` });
+            } else {
+              await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: [labels[s.level]] });
+            }
+
+      # Urgent / expired → optional webhook ping (set the ALERT_WEBHOOK_URL secret to enable)
+      - name: Webhook ping
+        if: ${{ (steps.status.outputs.level == 'T-3' || steps.status.outputs.level == 'T-0') && env.ALERT_WEBHOOK_URL != '' }}
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          LEVEL: ${{ steps.status.outputs.level }}
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            -d "{\"text\":\"Sunset & Sail prices: ${LEVEL} — refresh data/bundles.json\"}" "$ALERT_WEBHOOK_URL"

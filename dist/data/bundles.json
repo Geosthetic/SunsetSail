@@ -1,0 +1,787 @@
+{
+  "version": "2.0.0",
+  "lastUpdated": "2026-10-17T00:00:00Z",
+  "currency": "USD",
+  "site": {
+    "name": "Sunset & Sail Travel",
+    "baseUrl": "https://www.sunsetsailtravel.example"
+  },
+  "priceValidity": {
+    "priceDataAsOf": "2026-10-02T00:00:00Z",
+    "priceDataValidTo": "2026-10-31T00:00:00Z",
+    "refreshCadenceDays": 14
+  },
+  "serviceFee": {
+    "mandatory": true,
+    "includedInAnchor": true,
+    "label": "Advisor service fee"
+  },
+  "displayDefaults": {
+    "priceLabel": "From",
+    "priceUnit": "/person",
+    "asOfPrefix": "Prices as of",
+    "validThroughPrefix": "valid through",
+    "estimateNoun": "estimated total",
+    "cardDisclosure": "Per person, double occupancy, interior cabin, from {gateway}. Estimate only — not an offer.",
+    "sectionDisclosure": "All prices are per person, based on double occupancy, and reflect a specific cabin category and departure gateway. Estimates are not offers. Your written offer, valid for the period stated, is prepared by your advisor within 1 business day.",
+    "staleMessage": "Pricing for this sailing is being refreshed.",
+    "staleCta": "Request current pricing",
+    "dateAffordance": "View {count} dates"
+  },
+  "badgeTaxonomy": {
+    "air_included": {
+      "label": "Air included",
+      "tone": "positive"
+    },
+    "air_restricted": {
+      "label": "Air available — restricted gateways",
+      "tone": "neutral"
+    },
+    "air_none": {
+      "label": "Cruise-only",
+      "tone": "neutral"
+    },
+    "best_value": {
+      "label": "Best value",
+      "tone": "accent"
+    },
+    "limited": {
+      "label": "Limited availability",
+      "tone": "caution"
+    }
+  },
+  "airModes": {
+    "cruise_line_air": {
+      "label": "Cruise-line air package",
+      "description": "Air arranged through the cruise line. Protected-airfare rebooking may apply, subject to program terms."
+    },
+    "independent_air": {
+      "label": "Independent air",
+      "description": "Air booked separately. Protection rules differ from cruise-line air programs."
+    },
+    "cruise_only": {
+      "label": "Cruise only — I'll book my own air",
+      "description": "No air component. Lowest advertised figure; you handle flights and arrival timing."
+    }
+  },
+  "lodgingOptions": {
+    "affectsEstimate": false,
+    "purpose": "Lead qualifier only — shapes the options presented, does not alter the displayed estimate",
+    "options": [
+      {
+        "value": "hotel_resort",
+        "label": "Hotel / Resort"
+      },
+      {
+        "value": "motel",
+        "label": "Motel"
+      },
+      {
+        "value": "either",
+        "label": "Either — show me the best value"
+      }
+    ],
+    "note": "Qualifier only — no price effect. If the visitor ticks 'required', the advisor must meet it; otherwise it is a soft preference.",
+    "requiredFlag": {
+      "enabled": true,
+      "field": "lodgingRequired",
+      "label": "This lodging type is a requirement, not just a preference",
+      "advisorNote": "When checked, the advisor must only offer the selected lodging type."
+    }
+  },
+  "estimatorLabels": {
+    "markDefaultIncluded": [
+      "homeAirport",
+      "cabinCategory"
+    ],
+    "dimensions": {
+      "homeAirport": {
+        "title": "Departure airport",
+        "options": {
+          "MIA": "Miami (MIA)",
+          "FLL": "Fort Lauderdale (FLL)",
+          "MCO": "Orlando (MCO)",
+          "TPA": "Tampa (TPA)",
+          "ATL": "Atlanta (ATL)",
+          "ORD": "Chicago (ORD)",
+          "DEN": "Denver (DEN)",
+          "SEA": "Seattle (SEA)",
+          "LAX": "Los Angeles (LAX)",
+          "PDX": "Portland (PDX)",
+          "SFO": "San Francisco (SFO)",
+          "JFK": "New York (JFK)",
+          "EWR": "Newark (EWR)",
+          "BOS": "Boston (BOS)",
+          "IAD": "Washington Dulles (IAD)",
+          "DFW": "Dallas–Fort Worth (DFW)"
+        }
+      },
+      "dateFlexibility": {
+        "title": "Date flexibility",
+        "options": {
+          "fixed": "Fixed date",
+          "flex_3_days": "±3 days",
+          "flexible": "Fully flexible"
+        }
+      },
+      "airMode": {
+        "title": "Air arrangement",
+        "options": {
+          "cruise_line_air": "Cruise-line air package",
+          "independent_air": "Independent air",
+          "cruise_only": "Cruise only — I'll book my own air"
+        }
+      },
+      "cabinCategory": {
+        "title": "Cabin category",
+        "options": {
+          "interior": "Interior",
+          "ocean_view": "Ocean view",
+          "balcony": "Balcony",
+          "suite": "Suite"
+        }
+      },
+      "occupancy": {
+        "title": "Occupancy",
+        "options": {
+          "2_adults": "2 adults",
+          "3_or_4_guests": "3–4 guests",
+          "solo": "Solo traveler"
+        }
+      },
+      "hotelNights": {
+        "title": "Pre-cruise hotel nights",
+        "options": {
+          "none": "None",
+          "1_night": "1 night",
+          "2_nights": "2 nights"
+        }
+      }
+    }
+  },
+  "featuredCruises": [
+    {
+      "id": "carib-7n-oasis",
+      "schemaId": "https://www.sunsetsailtravel.example/#cruise-carib-7n-oasis",
+      "slug": "eastern-caribbean-7-night-oasis",
+      "active": true,
+      "lead": true,
+      "weight": 1,
+      "activeWindow": {
+        "start": "2026-10-02",
+        "end": "2026-12-31"
+      },
+      "line": "Royal Caribbean",
+      "ship": "Oasis of the Seas",
+      "nights": 7,
+      "route": "Eastern Caribbean",
+      "departurePort": "Miami, FL",
+      "touristTypes": [
+        "Couples",
+        "Families",
+        "First-time cruisers"
+      ],
+      "summary": "Round-trip air, 1-night pre-cruise hotel with transfers, and 7 nights aboard Oasis of the Seas from Miami.",
+      "image": {
+        "src": "/img/featured/carib-7n-oasis.webp",
+        "alt": "Oasis of the Seas at sea in the Eastern Caribbean at golden hour",
+        "width": 1600,
+        "height": 900,
+        "loading": "eager"
+      },
+      "sailDates": [
+        {
+          "date": "2027-01-17",
+          "label": "Jan 17, 2027"
+        },
+        {
+          "date": "2027-02-14",
+          "label": "Feb 14, 2027"
+        },
+        {
+          "date": "2027-03-07",
+          "label": "Mar 7, 2027"
+        }
+      ],
+      "sailDateCount": 3,
+      "badges": [
+        "air_restricted",
+        "best_value"
+      ],
+      "airProgram": {
+        "offered": true,
+        "mode": "cruise_line_air",
+        "combinableWithPromo": false,
+        "restrictedGateways": [
+          "MIA",
+          "FLL",
+          "MCO"
+        ],
+        "customizationAfterTicketing": false,
+        "note": "Restricted to MIA, FLL, and MCO. Not combinable with current promotions. Customization is unavailable after tickets are issued."
+      },
+      "anchorPrice": {
+        "amount": 1289,
+        "currency": "USD",
+        "per": "person",
+        "basis": {
+          "occupancy": "2_adults",
+          "cabin": "interior",
+          "gateway": "MIA",
+          "airMode": "cruise_line_air",
+          "hotelNights": "1_night",
+          "dateFlexibility": "fixed"
+        },
+        "cruiseOnlyBase": 849,
+        "includes": [
+          "port_expenses",
+          "gov_taxes_fees",
+          "advisor_service_fee"
+        ],
+        "includesNote": "Advisor service fee is mandatory and is included inside this figure.",
+        "excludes": [
+          "gratuities",
+          "optional_excursions",
+          "beverage_packages"
+        ],
+        "asOf": "2026-10-02T00:00:00Z",
+        "expires": "2026-10-31T00:00:00Z",
+        "priceValidUntil": "2026-10-31"
+      },
+      "priceAdjustments": {
+        "_basis": "All deltas are relative to anchorPrice.amount. Sum of defaults equals zero.",
+        "homeAirport": {
+          "MIA": 0,
+          "FLL": -40,
+          "MCO": 35,
+          "TPA": 95,
+          "ATL": 145,
+          "ORD": 195,
+          "DEN": 240,
+          "SEA": 330,
+          "LAX": 355
+        },
+        "dateFlexibility": {
+          "fixed": 0,
+          "flex_3_days": -85,
+          "flexible": -150
+        },
+        "airMode": {
+          "cruise_line_air": 0,
+          "independent_air": -60,
+          "cruise_only": -320
+        },
+        "cabinCategory": {
+          "interior": 0,
+          "ocean_view": 286,
+          "balcony": 452,
+          "suite": 1420
+        },
+        "occupancy": {
+          "2_adults": 0,
+          "3_or_4_guests": 190,
+          "solo": 420
+        },
+        "hotelNights": {
+          "none": -120,
+          "1_night": 0,
+          "2_nights": 110
+        }
+      },
+      "estimateBreakdownDefault": [
+        {
+          "label": "Base cruise fare (interior, double, from MIA, cruise-only)",
+          "amount": 849
+        },
+        {
+          "label": "Cruise-line air package",
+          "amount": 320
+        },
+        {
+          "label": "1 pre-cruise hotel night",
+          "amount": 120
+        },
+        {
+          "label": "Estimated total, per person",
+          "amount": 1289,
+          "isTotal": true
+        }
+      ],
+      "includes": [
+        "Round-trip air",
+        "1 pre-cruise hotel night",
+        "Port transfers",
+        "7-night cruise cabin",
+        "Travel insurance"
+      ],
+      "seoKeywords": [
+        "eastern caribbean cruise",
+        "oasis of the seas",
+        "miami cruise",
+        "caribbean bundle"
+      ]
+    },
+    {
+      "id": "alaska-10n-norwegian",
+      "schemaId": "https://www.sunsetsailtravel.example/#cruise-alaska-10n-norwegian",
+      "slug": "alaska-glacier-10-night-encore",
+      "active": true,
+      "lead": false,
+      "weight": 2,
+      "activeWindow": {
+        "start": "2026-10-02",
+        "end": "2026-12-31"
+      },
+      "line": "Norwegian Cruise Line",
+      "ship": "Norwegian Encore",
+      "nights": 10,
+      "route": "Alaska — Inside Passage & Glacier Bay",
+      "departurePort": "Seattle, WA",
+      "touristTypes": [
+        "Nature lovers",
+        "Photography enthusiasts",
+        "Families",
+        "Seniors"
+      ],
+      "summary": "Flights to Seattle, pre-cruise hotel, and 10 nights of glacier viewing through the Inside Passage.",
+      "image": {
+        "src": "/img/featured/alaska-10n-norwegian.webp",
+        "alt": "Norwegian Encore passing a glacier in the Alaska Inside Passage",
+        "width": 800,
+        "height": 450,
+        "loading": "lazy"
+      },
+      "sailDates": [
+        {
+          "date": "2027-05-22",
+          "label": "May 22, 2027"
+        },
+        {
+          "date": "2027-06-12",
+          "label": "Jun 12, 2027"
+        },
+        {
+          "date": "2027-07-03",
+          "label": "Jul 3, 2027"
+        }
+      ],
+      "sailDateCount": 3,
+      "badges": [
+        "air_restricted"
+      ],
+      "airProgram": {
+        "offered": true,
+        "mode": "cruise_line_air",
+        "combinableWithPromo": true,
+        "restrictedGateways": [
+          "SEA",
+          "PDX",
+          "YVR"
+        ],
+        "customizationAfterTicketing": false,
+        "note": "Gateway list limited. Promotion combinability varies by sailing — confirm at quote stage."
+      },
+      "anchorPrice": {
+        "amount": 2390,
+        "currency": "USD",
+        "per": "person",
+        "basis": {
+          "occupancy": "2_adults",
+          "cabin": "interior",
+          "gateway": "SEA",
+          "airMode": "cruise_line_air",
+          "hotelNights": "1_night",
+          "dateFlexibility": "fixed"
+        },
+        "cruiseOnlyBase": 1870,
+        "includes": [
+          "port_expenses",
+          "gov_taxes_fees",
+          "advisor_service_fee"
+        ],
+        "includesNote": "Advisor service fee is mandatory and is included inside this figure.",
+        "excludes": [
+          "gratuities",
+          "optional_excursions",
+          "beverage_packages"
+        ],
+        "asOf": "2026-10-02T00:00:00Z",
+        "expires": "2026-10-31T00:00:00Z",
+        "priceValidUntil": "2026-10-31"
+      },
+      "priceAdjustments": {
+        "_basis": "All deltas are relative to anchorPrice.amount. Sum of defaults equals zero.",
+        "homeAirport": {
+          "SEA": 0,
+          "PDX": 45,
+          "SFO": 165,
+          "LAX": 185,
+          "DEN": 215,
+          "ORD": 265,
+          "JFK": 295,
+          "ATL": 305,
+          "MIA": 385
+        },
+        "dateFlexibility": {
+          "fixed": 0,
+          "flex_3_days": -110,
+          "flexible": -195
+        },
+        "airMode": {
+          "cruise_line_air": 0,
+          "independent_air": -85,
+          "cruise_only": -380
+        },
+        "cabinCategory": {
+          "interior": 0,
+          "ocean_view": 340,
+          "balcony": 560,
+          "suite": 1780
+        },
+        "occupancy": {
+          "2_adults": 0,
+          "3_or_4_guests": 230,
+          "solo": 510
+        },
+        "hotelNights": {
+          "none": -140,
+          "1_night": 0,
+          "2_nights": 132
+        }
+      },
+      "estimateBreakdownDefault": [
+        {
+          "label": "Base cruise fare (interior, double, from SEA, cruise-only)",
+          "amount": 1870
+        },
+        {
+          "label": "Cruise-line air package",
+          "amount": 380
+        },
+        {
+          "label": "1 pre-cruise hotel night",
+          "amount": 140
+        },
+        {
+          "label": "Estimated total, per person",
+          "amount": 2390,
+          "isTotal": true
+        }
+      ],
+      "includes": [
+        "Round-trip air",
+        "1 pre-cruise hotel night",
+        "Port transfers",
+        "10-night cruise cabin",
+        "Travel insurance"
+      ],
+      "seoKeywords": [
+        "alaska cruise",
+        "glacier bay",
+        "inside passage",
+        "seattle cruise",
+        "alaska bundle"
+      ]
+    },
+    {
+      "id": "med-12n-valiant",
+      "schemaId": "https://www.sunsetsailtravel.example/#cruise-med-12n-valiant",
+      "slug": "mediterranean-grand-tour-12-night-valiant",
+      "active": true,
+      "lead": false,
+      "weight": 3,
+      "activeWindow": {
+        "start": "2026-10-02",
+        "end": "2026-12-31"
+      },
+      "line": "Virgin Voyages",
+      "ship": "Valiant Lady",
+      "nights": 12,
+      "route": "Mediterranean Grand Tour",
+      "departurePort": "Barcelona, Spain",
+      "touristTypes": [
+        "Luxury travelers",
+        "History buffs",
+        "Culture enthusiasts",
+        "Honeymooners"
+      ],
+      "summary": "Flights to Barcelona, 2-night pre-cruise hotel, and 12 nights across the Mediterranean.",
+      "image": {
+        "src": "/img/featured/med-12n-valiant.webp",
+        "alt": "Valiant Lady docked in Barcelona harbour at sunrise",
+        "width": 800,
+        "height": 450,
+        "loading": "lazy"
+      },
+      "sailDates": [
+        {
+          "date": "2027-04-18",
+          "label": "Apr 18, 2027"
+        },
+        {
+          "date": "2027-05-09",
+          "label": "May 9, 2027"
+        }
+      ],
+      "sailDateCount": 2,
+      "badges": [
+        "limited"
+      ],
+      "airProgram": {
+        "offered": true,
+        "mode": "cruise_line_air",
+        "combinableWithPromo": false,
+        "restrictedGateways": [
+          "JFK",
+          "EWR",
+          "BOS",
+          "IAD"
+        ],
+        "customizationAfterTicketing": false,
+        "note": "Transatlantic routing. Gateway list narrow; independent air may price better from secondary airports."
+      },
+      "anchorPrice": {
+        "amount": 3940,
+        "currency": "USD",
+        "per": "person",
+        "basis": {
+          "occupancy": "2_adults",
+          "cabin": "interior",
+          "gateway": "JFK",
+          "airMode": "cruise_line_air",
+          "hotelNights": "2_nights",
+          "dateFlexibility": "fixed"
+        },
+        "cruiseOnlyBase": 3080,
+        "includes": [
+          "port_expenses",
+          "gov_taxes_fees",
+          "advisor_service_fee"
+        ],
+        "includesNote": "Advisor service fee is mandatory and is included inside this figure.",
+        "excludes": [
+          "gratuities",
+          "optional_excursions",
+          "beverage_packages"
+        ],
+        "asOf": "2026-10-02T00:00:00Z",
+        "expires": "2026-10-31T00:00:00Z",
+        "priceValidUntil": "2026-10-31",
+        "ceilingPolicy": "OPEN-ENDED — no highPrice asserted. Revert to a capped ceiling only if one will be honoured."
+      },
+      "priceAdjustments": {
+        "_basis": "All deltas are relative to anchorPrice.amount. Sum of defaults equals zero.",
+        "homeAirport": {
+          "JFK": 0,
+          "EWR": 25,
+          "BOS": 55,
+          "IAD": 70,
+          "ORD": 115,
+          "ATL": 140,
+          "MIA": 175,
+          "DFW": 205,
+          "SEA": 275,
+          "LAX": 290
+        },
+        "dateFlexibility": {
+          "fixed": 0,
+          "flex_3_days": -140,
+          "flexible": -240
+        },
+        "airMode": {
+          "cruise_line_air": 0,
+          "independent_air": -120,
+          "cruise_only": -620
+        },
+        "cabinCategory": {
+          "interior": 0,
+          "ocean_view": 410,
+          "balcony": 690,
+          "suite": 2240
+        },
+        "occupancy": {
+          "2_adults": 0,
+          "3_or_4_guests": 280,
+          "solo": 680
+        },
+        "hotelNights": {
+          "none": -200,
+          "1_night": -100,
+          "2_nights": 0
+        }
+      },
+      "estimateBreakdownDefault": [
+        {
+          "label": "Base cruise fare (interior, double, from JFK, cruise-only)",
+          "amount": 3080
+        },
+        {
+          "label": "Cruise-line air package",
+          "amount": 660
+        },
+        {
+          "label": "2 pre-cruise hotel nights",
+          "amount": 200
+        },
+        {
+          "label": "Estimated total, per person",
+          "amount": 3940,
+          "isTotal": true
+        }
+      ],
+      "includes": [
+        "Round-trip air",
+        "2 pre-cruise hotel nights",
+        "Port transfers",
+        "12-night cruise cabin",
+        "Travel insurance"
+      ],
+      "seoKeywords": [
+        "mediterranean cruise",
+        "barcelona cruise",
+        "virgin voyages",
+        "grand tour",
+        "luxury cruise"
+      ]
+    }
+  ],
+  "hotelAirBundles": [
+    {
+      "id": "hotel-air-city",
+      "name": "City Stay + Air",
+      "summary": "Flights and a downtown hotel, bundled. Ideal for a long weekend or a pre-cruise night in the embarkation city.",
+      "fromPrice": 740,
+      "currency": "USD",
+      "per": "person",
+      "ctaLabel": "Maximize my savings",
+      "presetInterest": "hotel-air-city",
+      "asOf": "2026-10-02T00:00:00Z",
+      "expires": "2026-10-31T00:00:00Z"
+    },
+    {
+      "id": "hotel-air-precruise",
+      "name": "Pre-Cruise Hotel + Air",
+      "summary": "Arrive a day early, rested and unrushed — with transfers timed to your sailing so nothing is left to chance.",
+      "fromPrice": 890,
+      "currency": "USD",
+      "per": "person",
+      "ctaLabel": "Maximize my savings",
+      "presetInterest": "hotel-air-precruise",
+      "asOf": "2026-10-02T00:00:00Z",
+      "expires": "2026-10-31T00:00:00Z"
+    },
+    {
+      "id": "hotel-air-land",
+      "name": "Land Escape + Air",
+      "summary": "No ship required. Flights plus accommodation for an inland or coastal getaway, with tickets arranged where you want them.",
+      "fromPrice": 610,
+      "currency": "USD",
+      "per": "person",
+      "ctaLabel": "Maximize my savings",
+      "presetInterest": "hotel-air-land",
+      "asOf": "2026-10-02T00:00:00Z",
+      "expires": "2026-10-31T00:00:00Z"
+    }
+  ],
+  "packingList": {
+    "title": "Cruise Packing Checklist",
+    "categories": [
+      {
+        "name": "Documents & Money",
+        "items": [
+          "Passport (valid 6+ months)",
+          "Government ID (if closed-loop cruise)",
+          "Cruise e-docs / boarding pass",
+          "Luggage tags (printed)",
+          "Credit card(s) + small cash",
+          "Travel insurance info",
+          "Health forms / vaccination card (if required)",
+          "Airline tickets / parking info"
+        ]
+      },
+      {
+        "name": "Essentials",
+        "items": [
+          "Phone + charger cable",
+          "Portable battery pack",
+          "Cruise-approved non-surge power strip",
+          "Medications (original bottles)",
+          "Sunscreen (reef-safe preferred)",
+          "Aloe / after-sun lotion",
+          "Lip balm SPF",
+          "Refillable water bottle"
+        ]
+      },
+      {
+        "name": "Clothing",
+        "items": [
+          "Underwear & socks",
+          "Sleepwear",
+          "T-shirts / polos",
+          "Shorts / casual pants",
+          "Swimsuits (2+)",
+          "Cover-up / rash guard",
+          "Dress outfit(s) / nice shoes",
+          "Light sweater or jacket (ship A/C)"
+        ]
+      },
+      {
+        "name": "Footwear",
+        "items": [
+          "Walking shoes / sneakers",
+          "Flip-flops / pool slides",
+          "Dress shoes",
+          "Water shoes (for rocky beaches/excursions)"
+        ]
+      },
+      {
+        "name": "Toiletries",
+        "items": [
+          "Toothbrush / toothpaste / floss",
+          "Deodorant",
+          "Hair brush / ties",
+          "Shampoo / conditioner (travel size)",
+          "Face wash / moisturizer",
+          "Makeup / remover",
+          "Razor / shaving cream",
+          "Travel-size first aid (bandages, ibuprofen)"
+        ]
+      },
+      {
+        "name": "Beach & Excursions",
+        "items": [
+          "Beach bag / day pack",
+          "Microfiber towel or towel clips",
+          "Waterproof phone pouch",
+          "Sunglasses (polarized if possible)",
+          "Sun hat / cap",
+          "Snorkel gear (optional)",
+          "Insect repellent (port days)"
+        ]
+      },
+      {
+        "name": "Cabin & Comfort",
+        "items": [
+          "Strong magnetic hooks (cabin walls/ceiling)",
+          "Over-the-door organizer (optional)",
+          "Night light (USB)",
+          "Fold-flat laundry bag",
+          "Ziplocs (wet swimsuits / snacks)",
+          "Highlighter for daily planner",
+          "Small fan (check line rules)"
+        ]
+      },
+      {
+        "name": "Health & Motion",
+        "items": [
+          "Sea-sickness bands or patches",
+          "Dramamine / Bonine (non-drowsy)",
+          "Electrolyte packets",
+          "Hand sanitizer / wipes",
+          "Tissues"
+        ]
+      }
+    ],
+    "note": "Client-editable. Categories and items render in the Packing List drawer; checked state is saved per visitor and printed."
+  }
+}

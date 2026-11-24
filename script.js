@@ -28,13 +28,13 @@
  * CONFIG
  * ------------------------------------------------------------------ */
 const API_CONFIG = {
-  baseUrl: 'https://api.sunsetsailtravel.example/v1',
+  baseUrl: '/v1', // same-origin; netlify.toml redirects /v1/* to functions
   endpoints: {
     bundles: '/bundles',        // GET  → { price_stale, featuredCruises, ... }
     quotes:  '/quote-requests'  // POST → quote request
   },
   timeoutMs: 6000,
-  localCatalog: '/data/bundles.json'
+  localCatalog: 'data/bundles.json' // relative, so preview variants load their own copy
 };
 
 /* Dimensions of the estimate, in display/breakdown order */
@@ -205,8 +205,8 @@ function computeEstimate(cruise, cardEl) {
   if (cta) {
     cta.dataset.estimate = total;
     cta.dataset.selections = JSON.stringify(selections);
-    cta.dataset.priceAsOf = cruise.asOf || '';
-    cta.dataset.validThrough = cruise.expires || '';
+    cta.dataset.priceAsOf = cruise.anchorPrice?.asOf || '';
+    cta.dataset.validThrough = cruise.anchorPrice?.expires || '';
   }
 }
 
@@ -239,27 +239,27 @@ function disableEstimator(cardEl, cruise) {
  *  belt and braces for a tab left open overnight.
  * ------------------------------------------------------------------ */
 function applyStaleness(cruise, cardEl) {
-  const expiry = parseTs(cruise?.expires);
+  const expiry = parseTs(cruise?.anchorPrice?.expires);
   if (Number.isNaN(expiry)) return;
   const fresh = Date.now() < expiry;
+  const dd = cruiseData?.displayDefaults || {};
+  const cta = cardEl.querySelector('[data-prefill]');
+  if (cta && !cta.dataset.originalText) cta.dataset.originalText = cta.textContent; // cache before first overwrite
+  const stale = cardEl.querySelector('.price-stale');
 
-  const validity = cardEl.querySelector('.price-validity');
   if (!fresh) {
     cardEl.classList.add('is-stale');
     cardEl.querySelectorAll('[data-dimension]').forEach(el => el.disabled = true);
-    const cta = cardEl.querySelector('[data-prefill]');
-    if (cta) {
-      cta.textContent = cruise.staleCta || 'Request current pricing';
-    }
-    const staleMsg = document.createElement('p');
-    staleMsg.className = 'price-stale';
-    staleMsg.textContent = 'This price window has closed — ask us for today\'s pricing.';
-    cardEl.querySelector('.cruise-price-block')?.appendChild(staleMsg);
+    cardEl.querySelector('.estimate-breakdown')?.setAttribute('hidden', '');
+    if (cta) cta.textContent = dd.staleCta || 'Request current pricing';
+    if (stale) { stale.hidden = false; if (dd.staleMessage) stale.textContent = dd.staleMessage; }
   } else if (cardEl.classList.contains('is-stale')) {
     // Data got fresher (API refresh mid-session)
     cardEl.classList.remove('is-stale');
     cardEl.querySelectorAll('[data-dimension]').forEach(el => el.disabled = false);
-    cardEl.querySelector('.price-stale')?.remove();
+    cardEl.querySelector('.estimate-breakdown')?.removeAttribute('hidden');
+    if (cta && cta.dataset.originalText) cta.textContent = cta.dataset.originalText;
+    if (stale) stale.hidden = true;
   }
 }
 
@@ -280,6 +280,18 @@ function findCruise(id) {
 /* ------------------------------------------------------------------
  * WIRING — estimator per card
  * ------------------------------------------------------------------ */
+function wirePreferenceToggles() {
+  document.querySelectorAll('[data-action="toggle-preferences"]').forEach(btn => {
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      panel.hidden = open;
+    });
+  });
+}
+
 function wireEstimators() {
   document.querySelectorAll('[data-cruise-id]').forEach(cardEl => {
     const cruise = findCruise(cardEl.dataset.cruiseId);
@@ -341,7 +353,8 @@ function wireQuoteForm() {
       if (select) select.value = cta.dataset.prefill;
       const lastSnap = collectSnapshot(cta.dataset);
       if (lastSnap) {
-        document.getElementById('qEstimateSnapshot').value = JSON.stringify(lastSnap);
+        const snapEl = document.getElementById('qEstimateSnapshot');
+        if (snapEl) snapEl.value = JSON.stringify(lastSnap);
       }
     });
   });
@@ -360,6 +373,7 @@ function wireQuoteForm() {
 
     const formData = Object.fromEntries(new FormData(form));
     formData.partySize = Number(formData.partySize) || 2;
+    formData.lodgingRequired = formData.lodgingRequired === 'true';
     formData.submittedAt = new Date().toISOString();
     if (formData.estimateSnapshot) {
       try { formData.estimateSnapshot = JSON.parse(formData.estimateSnapshot); } catch (_) {}
@@ -376,15 +390,16 @@ function wireQuoteForm() {
     } else {
       const s = formData.estimateSnapshot || {};
       const subject = encodeURIComponent(
-        `Quote request: ${formData.bundle || s.cruiseId || 'vacation bundle'} (${formData.partySize} travelers)`);
+        `Quote request: ${formData.interest || s.cruiseId || 'vacation bundle'} (${formData.partySize} travelers)`);
       const body = encodeURIComponent(
         `Name: ${formData.name}\n` +
         `Email: ${formData.email}\n` +
         `Phone: ${formData.phone || 'Not provided'}\n` +
         `Departure: ${formData.departureCity}\n` +
-        `Bundle Interest: ${formData.bundle || 'Not specified'}\n` +
+        `Bundle Interest: ${formData.interest || 'Not specified'}\n` +
         `Travelers: ${formData.partySize}\n` +
         `Preferred Dates: ${formData.preferredDates || 'Flexible'}\n` +
+        `Lodging Preference: ${formData.lodgingPreference || 'None'}${formData.lodgingRequired ? ' (REQUIRED — must be met)' : ''}\n` +
         `Budget Tier: ${formData.budgetTier || 'Not specified'}\n` +
         (s.estimateTotal ? `Estimated Total Seen: ${money(s.estimateTotal)} ` +
           `(prices as of ${s.priceAsOf || 'n/a'}, valid through ${s.validThrough || 'n/a'})\n` +
@@ -447,14 +462,173 @@ function capitalize(str) {
 }
 
 /* ------------------------------------------------------------------
+ * PAPER SFX — generated with WebAudio (no audio asset to host).
+ * Skipped when the visitor prefers reduced motion; only ever fires
+ * from a user gesture, so autoplay policies are never an issue.
+ * ------------------------------------------------------------------ */
+const Sfx = (() => {
+  let ctx;
+  function paper(strength = 1) {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const dur = 0.16 + 0.08 * strength;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const env = Math.pow(1 - i / d.length, 2.4);
+        d[i] = (Math.random() * 2 - 1) * env * (Math.random() > 0.55 ? 1 : 0.3);
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = 0.6;
+      const g = ctx.createGain(); g.gain.value = 0.16 * strength;
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+    } catch (_) { /* audio is a nicety, never a dependency */ }
+  }
+  return { paper };
+})();
+
+/* ------------------------------------------------------------------
+ * PACKING CHECKLIST DRAWER
+ *  Content lives in data/bundles.json -> packingList (client-editable).
+ *  build.js pre-renders it into #packBody; if that is empty (raw,
+ *  unbuilt page) hydrate() renders it from the loaded JSON instead.
+ *  Markup contract (matches style.css):
+ *    .pack-panel.open · .pack-overlay.show · .pack-category > h3
+ *    .pack-item > input[data-pack-id] + label
+ * ------------------------------------------------------------------ */
+const PackList = (() => {
+  const STORE_KEY = 'ss_packlist_v2';
+  let trigger, overlay, panel, body, progress, lastFocus, ready = false;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (_) { return {}; } };
+  const save = (s) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (_) {} };
+  const slug = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+  const boxes = () => [...body.querySelectorAll('input[data-pack-id]')];
+
+  function renderFromData(pl) {
+    body.innerHTML = pl.categories.map(cat => {
+      const cs = slug(cat.name);
+      return `<div class="pack-category"><h3>${escapeHtml(cat.name)}</h3>` +
+        cat.items.map(it => {
+          const id = `pk-${cs}-${slug(it)}`;
+          return `<div class="pack-item"><input type="checkbox" id="${id}" data-pack-id="${id}"><label for="${id}">${escapeHtml(it)}</label></div>`;
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  function restore() {
+    const state = load();
+    boxes().forEach(b => {
+      b.checked = !!state[b.dataset.packId];
+      b.closest('.pack-item')?.classList.toggle('checked', b.checked);
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = boxes();
+    progress.textContent = all.length ? `${all.filter(b => b.checked).length} of ${all.length} packed` : '';
+  }
+
+  function open() {
+    lastFocus = document.activeElement;
+    overlay.hidden = false; panel.hidden = false;
+    requestAnimationFrame(() => { panel.classList.add('open'); overlay.classList.add('show'); });
+    trigger.setAttribute('aria-expanded', 'true');
+    Sfx.paper(1);
+    panel.querySelector('.pack-close')?.focus();
+  }
+  function close() {
+    panel.classList.remove('open'); overlay.classList.remove('show');
+    trigger.setAttribute('aria-expanded', 'false');
+    Sfx.paper(0.7);
+    setTimeout(() => { overlay.hidden = true; panel.hidden = true; }, 260);
+    (lastFocus || trigger).focus();
+  }
+
+  function setAll(val) {
+    const state = {};
+    boxes().forEach(b => {
+      b.checked = val; b.closest('.pack-item')?.classList.toggle('checked', val);
+      if (val) state[b.dataset.packId] = true;
+    });
+    save(state); updateProgress(); Sfx.paper(1.2);
+  }
+
+  function download() {
+    const lines = [panel.querySelector('#packTitle').textContent.trim(), ''];
+    body.querySelectorAll('.pack-category').forEach(cat => {
+      lines.push(cat.querySelector('h3').textContent.toUpperCase());
+      cat.querySelectorAll('.pack-item').forEach(it => {
+        lines.push(`[${it.querySelector('input').checked ? 'x' : ' '}] ${it.querySelector('label').textContent}`);
+      });
+      lines.push('');
+    });
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'packing-checklist.txt' });
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  function print() {
+    Sfx.paper(1.2);
+    document.body.classList.add('print-checklist');
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-checklist'), { once: true });
+    window.print();
+  }
+
+  function init() {
+    trigger  = document.getElementById('packTrigger');
+    overlay  = document.getElementById('packOverlay');
+    panel    = document.getElementById('packPanel');
+    body     = document.getElementById('packBody');
+    progress = document.getElementById('packProgress');
+    if (!trigger || !overlay || !panel || !body || !progress) return;
+
+    trigger.addEventListener('click', open);
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) close(); });
+
+    body.addEventListener('change', (e) => {
+      const b = e.target.closest('input[data-pack-id]');
+      if (!b) return;
+      b.closest('.pack-item')?.classList.toggle('checked', b.checked);
+      const state = load();
+      if (b.checked) state[b.dataset.packId] = true; else delete state[b.dataset.packId];
+      save(state); updateProgress(); Sfx.paper(0.35);
+    });
+
+    panel.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      ({ close, print, download, selectAll: () => setAll(true), clear: () => setAll(false) })[btn.dataset.action]?.();
+    });
+
+    ready = true;
+    if (boxes().length) restore();
+    else trigger.hidden = true; // nothing to show until data arrives (hydrate) — never a dead button
+  }
+
+  /** Called after bundles.json loads; only acts on an unbuilt page. */
+  function hydrate(pl) {
+    if (!ready || boxes().length || !pl || !pl.categories) return;
+    renderFromData(pl); restore(); trigger.hidden = false;
+  }
+
+  return { init, hydrate };
+})();
+
+/* ------------------------------------------------------------------
  * INIT
  * ------------------------------------------------------------------ */
 document.addEventListener('DOMContentLoaded', async () => {
+  PackList.init(); // works from pre-rendered markup, independent of data load
   cruiseData = await loadCruiseData();
+  PackList.hydrate(cruiseData && cruiseData.packingList);
+  wirePreferenceToggles();
   wireEstimators();
   wireQuoteForm();
   wireSegmentedControls();
   wireCarouselControls();
   startStalenessClock();
-  PackList.init();
 });

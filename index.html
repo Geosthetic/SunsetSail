@@ -177,7 +177,7 @@
   }
   </script>
 </head>
-<body>
+<body data-variant="band-nobadge">
 
   <header class="site-header">
     <div class="container header-inner">
@@ -227,7 +227,8 @@
 
         <div class="cruise-carousel" id="cruiseCarousel" data-autoplay="false">
 
-          <!-- ---------- FEATURED CARD 1 ---------- -->
+          <!-- BUILD:cruise-cards -->
+<!-- ---------- FEATURED CARD 1 ---------- -->
           <article class="cruise-card cruise-card--lead"
                    data-cruise-id="carib-7n-oasis"
                    data-anchor-price="1289"
@@ -235,7 +236,7 @@
                    data-price-expires="2026-10-31">
 
             <figure class="cruise-media">
-              <img src="/img/featured/carib-7n-oasis.webp"
+              <img src="/img/featured/stokpic-bay-601526_1280.jpg"
                    alt="Oasis of the Seas at sea in the Eastern Caribbean at golden hour"
                    loading="eager" width="1600" height="900">
               <figcaption class="cruise-badges">
@@ -279,7 +280,7 @@
                 <legend class="sr-only">Preferences affecting your estimate</legend>
 
                 <label for="apt-carib-7n-oasis">Departure airport</label>
-                <select id="apt-carib-7n-oasis" data-adjust="homeAirport">
+                <select id="apt-carib-7n-oasis" data-dimension="homeAirport">
                   <option value="MIA" selected>Miami (MIA) — included</option>
                   <option value="FLL">Fort Lauderdale (FLL)</option>
                   <option value="MCO">Orlando (MCO)</option>
@@ -292,14 +293,14 @@
                 </select>
 
                 <label for="flex-carib-7n-oasis">Date flexibility</label>
-                <select id="flex-carib-7n-oasis" data-adjust="dateFlexibility">
+                <select id="flex-carib-7n-oasis" data-dimension="dateFlexibility">
                   <option value="fixed" selected>Fixed date</option>
                   <option value="flex_3_days">±3 days</option>
                   <option value="flexible">Fully flexible</option>
                 </select>
 
                 <label for="air-carib-7n-oasis">Air arrangement</label>
-                <select id="air-carib-7n-oasis" data-adjust="airMode">
+                <select id="air-carib-7n-oasis" data-dimension="airMode">
                   <option value="cruise_line_air" selected>Cruise-line air package</option>
                   <option value="independent_air">Independent air</option>
                   <option value="cruise_only">Cruise only — I'll book my own air</option>
@@ -309,7 +310,7 @@
                 </p>
 
                 <label for="cabin-carib-7n-oasis">Cabin category</label>
-                <select id="cabin-carib-7n-oasis" data-adjust="cabinCategory">
+                <select id="cabin-carib-7n-oasis" data-dimension="cabinCategory">
                   <option value="interior" selected>Interior — included</option>
                   <option value="ocean_view">Ocean view</option>
                   <option value="balcony">Balcony</option>
@@ -317,14 +318,14 @@
                 </select>
 
                 <label for="occ-carib-7n-oasis">Occupancy</label>
-                <select id="occ-carib-7n-oasis" data-adjust="occupancy">
+                <select id="occ-carib-7n-oasis" data-dimension="occupancy">
                   <option value="2_adults" selected>2 adults</option>
                   <option value="3_or_4_guests">3–4 guests</option>
                   <option value="solo">Solo traveler</option>
                 </select>
 
                 <label for="hotel-carib-7n-oasis">Pre-cruise hotel nights</label>
-                <select id="hotel-carib-7n-oasis" data-adjust="hotelNights">
+                <select id="hotel-carib-7n-oasis" data-dimension="hotelNights">
                   <option value="none">None</option>
                   <option value="1_night" selected>1 night</option>
                   <option value="2_nights">2 nights</option>
@@ -356,7 +357,7 @@
               </div>
 
               <a href="#quote" class="btn btn-primary cruise-cta"
-                 data-cruise-id="carib-7n-oasis">Request this sailing</a>
+                 data-prefill="carib-7n-oasis">Request this sailing</a>
             </div>
           </article>
 
@@ -368,7 +369,7 @@
                    data-price-expires="2026-10-31">
 
             <figure class="cruise-media">
-              <img src="/img/featured/alaska-10n-norwegian.webp"
+              <img src="/img/featured/dmmkdcm-juneau-3534489_1280.jpg"
                    alt="Norwegian Encore passing a glacier in the Alaska Inside Passage"
                    loading="lazy" width="800" height="450">
               <figcaption class="cruise-badges">
@@ -422,7 +423,7 @@
               </div>
 
               <a href="#quote" class="btn btn-secondary cruise-cta"
-                 data-cruise-id="alaska-10n-norwegian">Request this sailing</a>
+                 data-prefill="alaska-10n-norwegian">Request this sailing</a>
             </div>
           </article>
 
@@ -434,7 +435,7 @@
                    data-price-expires="2026-10-31">
 
             <figure class="cruise-media">
-              <img src="/img/featured/med-12n-valiant.webp"
+              <img src="/img/featured/michelle-maria-santorini-416135_1280.jpg"
                    alt="Valiant Lady docked in Barcelona harbour at sunrise"
                    loading="lazy" width="800" height="450">
               <figcaption class="cruise-badges">
@@ -488,9 +489,10 @@
               </div>
 
               <a href="#quote" class="btn btn-secondary cruise-cta"
-                 data-cruise-id="med-12n-valiant">Request this sailing</a>
+                 data-prefill="med-12n-valiant">Request this sailing</a>
             </div>
           </article>
+          <!-- /BUILD:cruise-cards -->
 
           <noscript>
             <p class="noscript-note">
@@ -689,6 +691,7 @@
         <p style="text-align: center">Every request is reviewed personally — no bots, no auto-bookings.</p>
 
         <form id="quoteForm" novalidate>
+          <input type="hidden" id="qEstimateSnapshot" name="estimateSnapshot" value="">
           <div class="form-row">
             <label for="qName">Full name *</label>
             <input type="text" id="qName" name="name" required autocomplete="name">
@@ -761,6 +764,10 @@
               <option value="motel">Motel</option>
               <option value="either">Either — best value</option>
             </select>
+            <label class="checkbox-label lodging-required">
+              <input type="checkbox" id="qLodgingRequired" name="lodgingRequired" value="true">
+              <span><!-- BUILD:lodging-required -->This lodging type is a requirement, not just a preference<!-- /BUILD:lodging-required --></span>
+            </label>
           </div>
           <div class="form-row">
             <label for="qBudget">Budget range (per person)</label>
@@ -785,11 +792,7 @@
           <div class="form-row privacy-consent">
             <label class="checkbox-label">
               <input type="checkbox" id="qConsent" name="consent" required>
-              <span>I consent to Sunset &amp; Sail Travel storing and using the information
-              I've provided in this form to prepare my quote and follow up with me. I understand
-              my information is retained for 90 days and that I can request deletion at any time
-              by emailing
-              <a href="mailto:privacy@sunsetsailtravel.example">privacy@sunsetsailtravel.example</a>.</span>
+              <span><!-- BUILD:consent -->consent<!-- /BUILD:consent --></span>
             </label>
           </div>
 
@@ -805,8 +808,7 @@
       <p><strong>Sunset &amp; Sail Travel</strong> · 400 Harbor Lane, Suite 210, Tampa, FL 33602 ·
         <a href="tel:+15550147788">+1 (555) 014-7788</a></p>
       <p>Independent travel advisor · [Host agency + CLIA status pending] · [Seller-of-travel registration pending]</p>
-      <p>Prices shown are estimates, per person, double occupancy, and are not offers. Prices as of
-        Oct 2, 2026 · valid through Oct 31, 2026. © 2026 Sunset &amp; Sail Travel. Data retained for 90 days.</p>
+      <p><!-- BUILD:footer-validity -->footer<!-- /BUILD:footer-validity --></p>
     </div>
   </footer>
 
@@ -825,11 +827,12 @@
     </div>
     <div class="pack-main">
       <header class="pack-header">
-        <h2 id="packTitle">Cruise Packing Checklist</h2>
+        <h2 id="packTitle"><!-- BUILD:pack-title -->Cruise Packing Checklist<!-- /BUILD:pack-title --></h2>
         <button type="button" class="pack-close" data-action="close" aria-label="Close checklist">×</button>
       </header>
       <p class="pack-progress" id="packProgress" role="status" aria-live="polite"></p>
-      <div class="pack-body" id="packBody"><!-- built by script.js --></div>
+      <div class="pack-body" id="packBody"><!-- BUILD:packing -->
+<!-- /BUILD:packing --></div>
     </div>
   </aside>
 

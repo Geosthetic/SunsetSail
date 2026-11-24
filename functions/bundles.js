@@ -1,91 +1,64 @@
 /**
- * Netlify Function: GET /v1/bundles
- * 
- * Returns all active vacation bundles from data/bundles.json.
- * Public access (no authentication required).
+ * GET /v1/bundles        → all active bundles
+ * GET /v1/bundles/{id}   → one bundle   (netlify.toml rewrites {id} to ?id=)
+ *
+ * RULE: an expired price is NEVER served. Items past their expiry come back
+ * with price_stale: true and every price figure removed.
+ * Source: functions/_data/bundles.public.json (written by build.js).
  */
+const data = require('./_data/bundles.public.json');
 
-const path = require('path');
-const fs = require('fs');
+const HEADERS = {
+  'Content-Type': 'application/json; charset=utf-8',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Cache-Control': 'public, max-age=300, s-maxage=300'
+};
+const reply = (statusCode, body) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
 
-exports.handler = async (event, context) => {
-  // CORS headers for API access
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS'
+function stripCruise(c) {
+  const a = c.anchorPrice || {};
+  const { amount, cruiseOnlyBase, ...keep } = a;           // drop every number
+  const out = { ...c, anchorPrice: keep, price_stale: true, price_valid_until: a.expires };
+  delete out.priceAdjustments;
+  delete out.estimateBreakdownDefault;
+  return out;
+}
+function stripHotelAir(h) {
+  const { fromPrice, ...keep } = h;
+  return { ...keep, price_stale: true, price_valid_until: h.expires };
+}
+
+function annotate(now = Date.now()) {
+  const fc = data.featuredCruises.map(c => {
+    const fresh = now < Date.parse(c.anchorPrice.expires);
+    return fresh ? { ...c, price_stale: false, price_valid_until: c.anchorPrice.expires } : stripCruise(c);
+  });
+  const ha = data.hotelAirBundles.map(h => now < Date.parse(h.expires) ? { ...h, price_stale: false, price_valid_until: h.expires } : stripHotelAir(h));
+  return { fc, ha };
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: HEADERS, body: '' };
+  if (event.httpMethod !== 'GET') return reply(405, { error: 'method_not_allowed' });
+
+  const { fc, ha } = annotate();
+  const meta = {
+    priceDataAsOf: data.priceValidity.priceDataAsOf,
+    priceDataValidTo: data.priceValidity.priceDataValidTo,
+    serviceFee: data.serviceFee,
+    estimateNotOffer: true,
+    price_stale: [...fc, ...ha].every(x => x.price_stale)
   };
-
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers: corsHeaders, body: '' };
+  const id = event.queryStringParameters && event.queryStringParameters.id;
+  if (id) {
+    const one = [...fc, ...ha].find(x => x.id === id);
+    return one ? reply(200, { ...meta, bundle: one }) : reply(404, { error: 'not_found', id });
   }
-
-  if (event.httpMethod !== 'GET') {
-    return {
-      statusCode: 405,
-      headers: corsHeaders,
-      body: JSON.stringify({ error: 'Method not allowed. Use GET.' })
-    };
-  }
-
-  try {
-    // Read bundles.json (works locally and on Netlify after build)
-    const bundlesPath = path.join(process.cwd(), 'data', 'bundles.json');
-    
-    // For production, Netlify Functions run from .netlify/functions/
-    // So we need to go up directories to reach data/
-    let fullPath;
-    try {
-      // Production environment
-      fullPath = path.join(process.cwd(), '..', '..', 'data', 'bundles.json');
-      fs.accessSync(fullPath);
-    } catch (e) {
-      // Fallback to relative path
-      fullPath = bundlesPath;
-    }
-
-    const raw = fs.readFileSync(fullPath, 'utf-8');
-    const data = JSON.parse(raw);
-
-    // Return only public bundle data (strip internal fields)
-    const publicBundles = data.bundles.map(bundle => ({
-      id: bundle.id,
-      name: bundle.name,
-      nights: bundle.nights,
-      region: bundle.region,
-      touristTypes: bundle.touristTypes,
-      summary: bundle.summary,
-      description: bundle.description,
-      priceTier: bundle.pricing.tier,
-      minPrice: bundle.pricing.minPrice,
-      maxPrice: bundle.pricing.maxPrice,
-      currency: data.currency,
-      availability: bundle.availability,
-      includes: bundle.includes,
-      slug: bundle.slug
-    }));
-
-    return {
-      statusCode: 200,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' // 1 hour cache
-      },
-      body: JSON.stringify({
-        version: data.version,
-        lastUpdated: data.lastUpdated,
-        currency: data.currency,
-        bundles: publicBundles,
-        total: publicBundles.length
-      })
-    };
-  } catch (err) {
-    console.error('Error fetching bundles:', err.message);
-    return {
-      statusCode: 500,
-      headers: corsHeaders,
-      body: JSON.stringify({ error: 'Internal server error. Please try again later.' })
-    };
-  }
+  return reply(200, {
+    ...meta,
+    displayDefaults: data.displayDefaults, badgeTaxonomy: data.badgeTaxonomy,
+    estimatorLabels: data.estimatorLabels, lodgingOptions: data.lodgingOptions,
+    featuredCruises: fc, hotelAirBundles: ha
+  });
 };

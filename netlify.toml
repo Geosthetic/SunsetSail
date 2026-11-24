@@ -1,0 +1,45 @@
+# Production deploys run the LAUNCH GATE: they fail while mockData is true,
+# placeholders remain, or any price has expired. Previews/branches only warn.
+[build]
+  command = "node build.js --mode=production"
+  publish = "dist"
+  functions = "functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[context.deploy-preview]
+  command = "node build.js --mode=preview"
+[context.branch-deploy]
+  command = "node build.js --mode=preview"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Same-origin API: /v1/* → functions (no separate api. subdomain needed)
+[[redirects]]
+  from = "/v1/bundles/:id"
+  to = "/.netlify/functions/bundles?id=:id"
+  status = 200
+[[redirects]]
+  from = "/v1/bundles"
+  to = "/.netlify/functions/bundles"
+  status = 200
+[[redirects]]
+  from = "/v1/quote-requests"
+  to = "/.netlify/functions/quote-requests"
+  status = 200
+
+[[headers]]
+  for = "/variants/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/ai.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"

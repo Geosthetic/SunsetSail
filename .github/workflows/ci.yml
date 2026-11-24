@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:           # always required: schema, arithmetic, labels, JSON-LD sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node build.js --mode=preview
+      - run: node --check script.js
+
+  launch-gate:        # fails on stale prices or residual mock markers
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    # Informational until you set repository variable LAUNCH_READY=true.
+    # After launch, set it and this job becomes a hard failure.
+    continue-on-error: ${{ vars.LAUNCH_READY != 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node build.js --mode=production

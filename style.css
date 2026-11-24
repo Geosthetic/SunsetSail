@@ -189,24 +189,33 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* ---------- Hero band ----------
-   Slim h1 band retained above the Featured Cruises module so the page
-   keeps its only <h1> (accessibility + SEO). `.hero` and `.hero-band`
-   are aliased — pick one in the markup before launch. */
+/* ---------- Hero ----------
+   Two build variants (build.js --> body[data-variant]):
+     .hero-band  slim h1 band above the Featured Cruises module (production default)
+     .hero       full hero: taller, larger h1, vertically centred
+   Both keep the page's only <h1>. They are deliberately NOT aliases. */
 .hero,
 .hero-band {
   background: var(--sand-secondary); /* flat fallback pre-gradient paint */
   background: linear-gradient(160deg, var(--sand-navy) 0%, var(--sand-primary) 100%);
   color: #fff;
   text-align: center;
-  padding: 3.5rem 0 3rem;
 }
+.hero-band { padding: 3.5rem 0 3rem; }
+.hero {
+  padding: 6.5rem 0 5.5rem;
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+}
+.hero > .container { width: 100%; }
 .hero h1,
 .hero-band h1 {
   font-size: clamp(1.6rem, 4vw, 2.6rem);
   max-width: 18ch;
   margin-inline: auto;
 }
+.hero h1 { font-size: clamp(2.1rem, 5.5vw, 3.6rem); max-width: 20ch; }
 .hero .lede,
 .hero-band .lede { max-width: 60ch; margin: 1rem auto 1.6rem; opacity: 0.92; }
 .microcopy { font-size: 0.8rem; margin-top: 0.8rem; opacity: 0.78; }
@@ -516,8 +525,9 @@ a:focus-visible {
    BADGE TAXONOMY  (NEW)
    Canonical names mirror bundles.json → badgeTaxonomy:
      air_included · air_restricted · air_none · best_value · limited
-   Short aliases (.badge-air, .badge-value) retained for the v3.0
-   markup — collapse to one set before launch.
+   Classes are generated from the taxonomy key (air_restricted ->
+   .badge-air-restricted). No aliases: the old short .badge-air was
+   styled as "Air included", which mislabelled restricted-air cruises.
    ============================================================ */
 .badge {
   display: inline-block;
@@ -531,8 +541,7 @@ a:focus-visible {
 }
 
 /* Air included — strongest signal, solid navy */
-.badge-air-included,
-.badge-air {
+.badge-air-included {
   background: var(--sand-navy);
   color: #fff;
 }
@@ -552,8 +561,7 @@ a:focus-visible {
 }
 
 /* Best value — the merchandising highlight */
-.badge-best-value,
-.badge-value {
+.badge-best-value {
   background: var(--sand-accent);
   color: #fff;
 }
@@ -835,7 +843,8 @@ textarea { resize: vertical; }
 
 @media (max-width: 640px) {
   nav { width: 100%; justify-content: center; }
-  .hero, .hero-band { padding: 2.5rem 0; }
+  .hero-band { padding: 2.5rem 0; }
+  .hero { padding: 4rem 0 3.5rem; min-height: 0; }
 }
 
 /* ============================================================
@@ -951,11 +960,7 @@ textarea { resize: vertical; }
 }
 .pack-item input { margin-top: 0.25rem; accent-color: var(--sand-primary); width: auto; }
 
-/* Tick-off state. NOTE: original rule was `.pack-item.checked label`,
-   which targets a nested <label>. If .pack-item IS the label (as the
-   markup suggests), that selector never matched. Both kept below —
-   delete whichever proves wrong. */
-.pack-item.checked { text-decoration: line-through; opacity: 0.65; }
+/* Tick-off state. Markup is .pack-item > input + label, so the label rule is the live one. */
 .pack-item.checked label { text-decoration: line-through; opacity: 0.65; }
 
 @media (max-width: 520px) {
@@ -1042,3 +1047,12 @@ textarea { resize: vertical; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Lodging "required" flag + preview ribbon ---------- */
+.lodging-required { margin-top: 0.5rem; font-size: 0.88rem; }
+.variant-ribbon {
+  position: fixed; left: 0; bottom: 0; z-index: 9999;
+  background: #1c2430; color: #fff; font: 600 0.75rem/1 system-ui, sans-serif;
+  padding: 0.45rem 0.8rem; border-top-right-radius: 6px; opacity: 0.9; pointer-events: none;
+}
+@media print { .variant-ribbon { display: none !important; } }

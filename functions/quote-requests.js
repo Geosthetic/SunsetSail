@@ -1,179 +1,82 @@
 /**
- * Netlify Function: POST /v1/quote-requests
- * 
- * Submits a new quote request for review.
- * Validates required fields, sanitizes input, and stores for review.
- * Sends confirmation email to client (via SendGrid/Netlify Forms).
+ * POST /v1/quote-requests
+ * - Validates the request; consent is mandatory.
+ * - estimateSnapshot is re-derived SERVER-SIDE from bundles data: the anchor
+ *   amount and validity window stored on the request come from our data, never
+ *   from the client. The client's own total is kept only as "seen by visitor".
+ * - Delivery: POSTs JSON to QUOTE_WEBHOOK_URL (Slack/Make/Zapier/email relay).
+ *   If it is unset or fails we answer 503 so script.js falls back to mailto —
+ *   a quote is never silently lost.
+ * Not implemented here (needs an email provider): visitor auto-reply.
  */
+const data = require('./_data/bundles.public.json');
 
-const path = require('path');
-const fs = require('fs');
+const HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+const reply = (statusCode, body) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
+const clip = (v, n = 2000) => (typeof v === 'string' ? v.trim().slice(0, n) : v);
+const DIMS = ['homeAirport', 'dateFlexibility', 'airMode', 'cabinCategory', 'occupancy', 'hotelNights'];
 
-// Configuration — move to environment variables in production
-const CONFIG = {
-  quotesDir: path.join(process.cwd(), '..', '..', 'data', 'quotes'),
-  maxPartySize: 12,
-  validBudgetTiers: ['economy', 'premium', 'luxury'],
-  validBundleOptions: ['caribbean', 'alaska', 'mediterranean', 'custom'],
-  retentionDays: 90,
-  adminEmail: process.env.ADMIN_EMAIL || 'quotes@sunsetsailtravel.example'
-};
-
-// Ensure quotes directory exists
-function ensureQuotesDir() {
-  if (!fs.existsSync(CONFIG.quotesDir)) {
-    fs.mkdirSync(CONFIG.quotesDir, { recursive: true });
-  }
+function buildSnapshot(raw, now) {
+  if (!raw || typeof raw !== 'object') return null;
+  const c = data.featuredCruises.find(x => x.id === raw.cruiseId);
+  if (!c) return { cruiseId: String(raw.cruiseId || ''), verified: false, reason: 'unknown_cruise' };
+  const a = c.anchorPrice;
+  const stale = now >= Date.parse(a.expires);
+  let serverTotal = a.amount;
+  const sel = (raw.selections && typeof raw.selections === 'object') ? raw.selections : {};
+  DIMS.forEach(d => { const delta = c.priceAdjustments && c.priceAdjustments[d] && c.priceAdjustments[d][sel[d]]; if (typeof delta === 'number') serverTotal += delta; });
+  return {
+    cruiseId: c.id,
+    anchorAmount: a.amount, anchorAsOf: a.asOf, anchorExpires: a.expires, anchorBasis: a.basis,
+    selections: sel, serverEstimateTotal: serverTotal,
+    visitorSawTotal: Number(raw.estimateTotal) || null,
+    matchesWhatVisitorSaw: Number(raw.estimateTotal) === serverTotal,
+    priceStaleAtSubmit: stale, verified: true
+  };
 }
 
-// Sanitize input to prevent XSS/injection
-function sanitizeInput(input) {
-  if (typeof input !== 'string') return input;
-  
-  return input
-    .trim()
-    .replace(/[<>]/g, '') // Remove angle brackets
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+=/gi, '') // Remove event handlers
-    .substring(0, 2000); // Max length
-}
+exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: HEADERS, body: '' };
+  if (event.httpMethod !== 'POST') return reply(405, { error: 'method_not_allowed' });
+  if ((event.body || '').length > 20000) return reply(413, { error: 'too_large' });
 
-// Validate form data
-function validateQuote(payload) {
-  const errors = [];
+  let b;
+  try { b = JSON.parse(event.body || '{}'); } catch (_) { return reply(400, { error: 'invalid_json' }); }
 
-  // Required fields
-  if (!payload.name || payload.name.trim().length < 2) {
-    errors.push('Name must be at least 2 characters');
-  }
+  const problems = [];
+  if (!clip(b.name)) problems.push('name');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clip(b.email) || '')) problems.push('email');
+  if (b.consent !== true && b.consent !== 'on' && b.consent !== 'true') problems.push('consent');
+  if (b.website) return reply(200, { status: 'received' }); // honeypot field, silently dropped
+  if (problems.length) return reply(422, { error: 'invalid', fields: problems });
 
-  if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-    errors.push('Valid email is required');
-  }
-
-  // Optional but validated if present
-  if (payload.phone && !/^\+?[\d\s\-()]{7,20}$/.test(payload.phone)) {
-    errors.push('Invalid phone number format');
-  }
-
-  if (payload.partySize) {
-    const size = parseInt(payload.partySize, 10);
-    if (isNaN(size) || size < 1 || size > CONFIG.maxPartySize) {
-      errors.push(`Party size must be between 1 and ${CONFIG.maxPartySize}`);
-    }
-  }
-
-  if (payload.budgetTier && !CONFIG.validBudgetTiers.includes(payload.budgetTier)) {
-    errors.push(`Invalid budget tier. Valid options: ${CONFIG.validBudgetTiers.join(', ')}`);
-  }
-
-  if (payload.bundle && !CONFIG.validBundleOptions.includes(payload.bundle)) {
-    errors.push(`Invalid bundle option. Valid options: ${CONFIG.validBundleOptions.join(', ')}`);
-  }
-
-  return errors;
-}
-
-exports.handler = async (event, context) => {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS'
+  const now = Date.now();
+  const lodgingOk = (data.lodgingOptions.options || []).map(o => o.value);
+  const record = {
+    receivedAt: new Date(now).toISOString(),
+    contact: { name: clip(b.name, 200), email: clip(b.email, 200), phone: clip(b.phone, 60) },
+    trip: {
+      interest: clip(b.interest, 80), departureCity: clip(b.departureCity, 120), partySize: Number(b.partySize) || 2,
+      preferredDates: clip(b.preferredDates, 60), dateFlexibility: clip(b.dateFlexibility, 40), cabinCategory: clip(b.cabinCategory, 40),
+      airMode: clip(b.airMode, 40), budgetTier: clip(b.budgetTier, 40)
+    },
+    lodging: {
+      preference: lodgingOk.includes(b.lodgingPreference) ? b.lodgingPreference : null,
+      required: b.lodgingRequired === true || b.lodgingRequired === 'true',
+      advisorNote: (b.lodgingRequired === true || b.lodgingRequired === 'true') ? 'REQUIRED — offer only this lodging type' : 'Soft preference'
+    },
+    travelerInfo: clip(b.travelerInfo), notes: clip(b.notes),
+    estimateSnapshot: buildSnapshot(b.estimateSnapshot, now),
+    serviceFee: { mandatory: data.serviceFee.mandatory, includedInAnchor: data.serviceFee.includedInAnchor },
+    consent: { given: true }
   };
 
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers: corsHeaders, body: '' };
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      headers: corsHeaders,
-      body: JSON.stringify({ error: 'Method not allowed. Use POST.' })
-    };
-  }
-
+  const hook = process.env.QUOTE_WEBHOOK_URL;
+  if (!hook) { console.error('QUOTE_WEBHOOK_URL not set'); return reply(503, { error: 'delivery_unavailable' }); }
   try {
-    // Parse request body
-    let payload;
-    try {
-      payload = JSON.parse(event.body);
-    } catch (e) {
-      return {
-        statusCode: 400,
-        headers: corsHeaders,
-        body: JSON.stringify({ error: 'Invalid JSON in request body' })
-      };
-    }
+    const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
+    if (!res.ok) throw new Error(`webhook ${res.status}`);
+  } catch (e) { console.error('quote delivery failed', e.message); return reply(503, { error: 'delivery_unavailable' }); }
 
-    // Sanitize all string fields
-    Object.keys(payload).forEach(key => {
-      if (typeof payload[key] === 'string') {
-        payload[key] = sanitizeInput(payload[key]);
-      }
-    });
-
-    // Validate
-    const validationErrors = validateQuote(payload);
-    if (validationErrors.length > 0) {
-      return {
-        statusCode: 400,
-        headers: corsHeaders,
-        body: JSON.stringify({
-          error: 'Validation failed',
-          details: validationErrors
-        })
-      };
-    }
-
-    // Enrich with metadata
-    const quoteRequest = {
-      id: `Q-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
-      submittedAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + CONFIG.retentionDays * 24 * 60 * 60 * 1000).toISOString(),
-      ...payload,
-      ip: event.headers['x-nf-client-connection-ip'] || event.headers['X-Forwarded-For'] || 'unknown',
-      userAgent: event.headers['user-agent'] || 'unknown',
-      status: 'pending', // pending → reviewed → completed | declined
-      notes: sanitizeInput(payload.notes || '')
-    };
-
-    // Store locally (for demo/development)
-    // In production, use Netlify DB, Airtable, or external database
-    ensureQuotesDir();
-    const filePath = path.join(CONFIG.quotesDir, `${quoteRequest.id}.json`);
-    fs.writeFileSync(filePath, JSON.stringify(quoteRequest, null, 2), 'utf-8');
-
-    // TODO: Add email notification here
-    // Options:
-    // - Netlify Forms integration (set up form in Netlify dashboard)
-    // - SendGrid API (requires env var SENDGRID_API_KEY)
-    // - AWS SES (requires env vars AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
-    // For now, log success message
-    console.log(`New quote request received: ${quoteRequest.id} from ${quoteRequest.email}`);
-
-    return {
-      statusCode: 200,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        success: true,
-        requestId: quoteRequest.id,
-        message: 'Quote request received. We will respond within 1 business day.',
-        retentionDays: CONFIG.retentionDays
-      })
-    };
-  } catch (err) {
-    console.error('Error processing quote request:', err.message);
-    return {
-      statusCode: 500,
-      headers: corsHeaders,
-      body: JSON.stringify({ 
-        error: 'Internal server error. Please try again later.',
-        requestId: `ERR-${Date.now()}`
-      })
-    };
-  }
+  return reply(200, { status: 'received', reply_within: '1 business day' });
 };

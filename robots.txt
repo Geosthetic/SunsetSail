@@ -13,6 +13,12 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
 User-agent: Claude-Web
 Allow: /
 
@@ -20,6 +26,9 @@ User-agent: anthropic-ai
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 User-agent: Google-Extended
@@ -43,6 +52,7 @@ Allow: /ai.json
 
 # Block private/admin areas (when created)
 Disallow: /admin/
-Disallow: /.github/
+Disallow: /variants/
+Disallow: /v1/quote-requests
 
 Sitemap: https://www.sunsetsailtravel.example/sitemap.xml
