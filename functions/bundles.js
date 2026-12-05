@@ -4,9 +4,9 @@
  *
  * RULE: an expired price is NEVER served. Items past their expiry come back
  * with price_stale: true and every price figure removed.
- * Source: functions/_data/bundles.public.json (written by build.js).
+ * Source: generated/functions-data.json (written by build.js; bundled by esbuild at deploy).
  */
-const data = require('./_data/bundles.public.json');
+const data = require('../generated/functions-data.json');
 
 const HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -29,11 +29,15 @@ function stripHotelAir(h) {
   return { ...keep, price_stale: true, price_valid_until: h.expires };
 }
 
+// Sailings that have departed are never offered, even if the site has not rebuilt since
+const upcoming = (c, now) => (c.sailDates || []).filter(s => Date.parse(`${s.date}T23:59:59Z`) >= now);
+
 function annotate(now = Date.now()) {
-  const fc = data.featuredCruises.map(c => {
+  const fc = data.featuredCruises.map(c0 => {
+    const c = { ...c0, sailDates: upcoming(c0, now) };
     const fresh = now < Date.parse(c.anchorPrice.expires);
     return fresh ? { ...c, price_stale: false, price_valid_until: c.anchorPrice.expires } : stripCruise(c);
-  });
+  }).filter(c => c.sailDates.length);  // no departures left → not offered
   const ha = data.hotelAirBundles.map(h => now < Date.parse(h.expires) ? { ...h, price_stale: false, price_valid_until: h.expires } : stripHotelAir(h));
   return { fc, ha };
 }

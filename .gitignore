@@ -1,0 +1,15 @@
+dist/
+generated/
+price-status.json
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+
+# Python and editor/OS files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log

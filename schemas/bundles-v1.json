@@ -5,304 +5,827 @@
   "description": "Validated by build.js and CI. Price validity (asOf / expires) is REQUIRED on every priced entity. mockData is a build-gate flag: build.js refuses a production build while it is true and strips it from all public output.",
   "type": "object",
   "required": [
-    "version", "lastUpdated", "mockData", "currency", "site", "priceValidity",
-    "serviceFee", "displayDefaults", "badgeTaxonomy", "estimatorLabels",
-    "lodgingOptions", "contact", "dataHandling", "featuredCruises",
-    "hotelAirBundles", "faq", "packingList"
+    "version",
+    "lastUpdated",
+    "mockData",
+    "currency",
+    "site",
+    "priceValidity",
+    "serviceFee",
+    "displayDefaults",
+    "badgeTaxonomy",
+    "estimatorLabels",
+    "lodgingOptions",
+    "contact",
+    "dataHandling",
+    "featuredCruises",
+    "hotelAirBundles",
+    "faq",
+    "packingList",
+    "organization",
+    "crawlers"
   ],
   "properties": {
-    "$schema": { "type": "string" },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "lastUpdated": { "$ref": "#/$defs/dateTime" },
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "lastUpdated": {
+      "$ref": "#/$defs/dateTime"
+    },
     "mockData": {
       "type": "boolean",
       "description": "true = placeholder content. Blocks production builds."
     },
-    "mockDataNote": { "type": "string" },
-    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-
+    "mockDataNote": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
     "site": {
       "type": "object",
-      "required": ["name", "baseUrl"],
+      "required": [
+        "baseUrl",
+        "description",
+        "name",
+        "tagline"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "baseUrl": { "type": "string", "pattern": "^https://[^/]+/?$" }
-      }
-    },
-
-    "build": {
-      "type": "object",
-      "required": ["productionVariant"],
-      "properties": {
-        "productionVariant": {
-          "type": "object",
-          "required": ["hero", "airBadge"],
-          "properties": {
-            "hero": { "enum": ["band", "hero"] },
-            "airBadge": { "type": "boolean" }
-          }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUrl": {
+          "type": "string",
+          "pattern": "^https://[^/]+/?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 160
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "pageTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 70
+        },
+        "socialDescription": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ogImage": {
+          "type": "string"
         }
       }
     },
-
-    "priceValidity": {
+    "build": {
       "type": "object",
-      "required": ["priceDataAsOf", "priceDataValidTo", "refreshCadenceDays"],
+      "required": [
+        "productionVariant"
+      ],
       "properties": {
-        "priceDataAsOf": { "$ref": "#/$defs/dateTime" },
-        "priceDataValidTo": { "$ref": "#/$defs/dateTime" },
-        "refreshCadenceDays": { "type": "integer", "minimum": 1, "maximum": 90 }
-      }
-    },
-
-    "serviceFee": {
-      "type": "object",
-      "required": ["mandatory", "includedInAnchor"],
-      "properties": {
-        "mandatory": { "type": "boolean" },
-        "includedInAnchor": {
-          "type": "boolean",
-          "description": "A mandatory fee MUST be inside the advertised price (drip-pricing rules)."
-        },
-        "label": { "type": "string" },
-        "amountUsd": { "type": ["number", "null"], "minimum": 0 },
-        "note": { "type": "string" }
-      }
-    },
-
-    "displayDefaults": {
-      "type": "object",
-      "required": ["priceLabel", "priceUnit", "asOfPrefix", "validThroughPrefix", "cardDisclosure", "sectionDisclosure", "staleMessage", "staleCta"],
-      "properties": {
-        "priceLabel": { "type": "string" },
-        "priceUnit": { "type": "string" },
-        "asOfPrefix": { "type": "string" },
-        "validThroughPrefix": { "type": "string" },
-        "cardDisclosure": { "type": "string" },
-        "sectionDisclosure": { "type": "string" },
-        "staleMessage": { "type": "string" },
-        "staleCta": { "type": "string" }
-      }
-    },
-
-    "badgeTaxonomy": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["label"],
-        "properties": { "label": { "type": "string" }, "tone": { "type": "string" } }
-      }
-    },
-
-    "estimatorLabels": {
-      "type": "object",
-      "required": ["dimensions"],
-      "properties": {
-        "markDefaultIncluded": { "type": "array", "items": { "type": "string" } },
-        "dimensions": {
+        "productionVariant": {
           "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "required": ["title", "options"],
-            "properties": {
-              "title": { "type": "string" },
-              "options": { "type": "object", "additionalProperties": { "type": "string" } }
+          "required": [
+            "hero",
+            "airBadge"
+          ],
+          "properties": {
+            "hero": {
+              "enum": [
+                "band",
+                "hero"
+              ]
+            },
+            "airBadge": {
+              "type": "boolean"
             }
           }
         }
       }
     },
-
+    "priceValidity": {
+      "type": "object",
+      "required": [
+        "priceDataAsOf",
+        "priceDataValidTo",
+        "refreshCadenceDays"
+      ],
+      "properties": {
+        "priceDataAsOf": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "priceDataValidTo": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "refreshCadenceDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90
+        }
+      }
+    },
+    "serviceFee": {
+      "type": "object",
+      "required": [
+        "mandatory",
+        "includedInAnchor"
+      ],
+      "properties": {
+        "mandatory": {
+          "type": "boolean"
+        },
+        "includedInAnchor": {
+          "type": "boolean",
+          "description": "A mandatory fee MUST be inside the advertised price (drip-pricing rules)."
+        },
+        "label": {
+          "type": "string"
+        },
+        "amountUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "displayDefaults": {
+      "type": "object",
+      "required": [
+        "priceLabel",
+        "priceUnit",
+        "asOfPrefix",
+        "validThroughPrefix",
+        "cardDisclosure",
+        "sectionDisclosure",
+        "staleMessage",
+        "staleCta"
+      ],
+      "properties": {
+        "priceLabel": {
+          "type": "string"
+        },
+        "priceUnit": {
+          "type": "string"
+        },
+        "asOfPrefix": {
+          "type": "string"
+        },
+        "validThroughPrefix": {
+          "type": "string"
+        },
+        "cardDisclosure": {
+          "type": "string"
+        },
+        "sectionDisclosure": {
+          "type": "string"
+        },
+        "staleMessage": {
+          "type": "string"
+        },
+        "staleCta": {
+          "type": "string"
+        }
+      }
+    },
+    "badgeTaxonomy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estimatorLabels": {
+      "type": "object",
+      "required": [
+        "dimensions"
+      ],
+      "properties": {
+        "markDefaultIncluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "title",
+              "options"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "lodgingOptions": {
       "type": "object",
-      "required": ["affectsEstimate", "options", "requiredFlag"],
+      "required": [
+        "affectsEstimate",
+        "options",
+        "requiredFlag"
+      ],
       "properties": {
-        "affectsEstimate": { "type": "boolean" },
+        "affectsEstimate": {
+          "type": "boolean"
+        },
         "options": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["value", "label"],
-            "properties": { "value": { "type": "string" }, "label": { "type": "string" } }
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
           }
         },
         "requiredFlag": {
           "type": "object",
-          "required": ["enabled", "field", "label"],
+          "required": [
+            "enabled",
+            "field",
+            "label"
+          ],
           "properties": {
-            "enabled": { "type": "boolean" },
-            "field": { "type": "string" },
-            "label": { "type": "string" },
-            "advisorNote": { "type": "string" }
+            "enabled": {
+              "type": "boolean"
+            },
+            "field": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "advisorNote": {
+              "type": "string"
+            }
           }
         }
       }
     },
-
     "contact": {
       "type": "object",
-      "required": ["phone", "email", "privacyEmail", "responseTime", "address"],
+      "required": [
+        "phone",
+        "email",
+        "privacyEmail",
+        "responseTime",
+        "address"
+      ],
       "properties": {
-        "phone": { "type": "string" },
-        "email": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
-        "privacyEmail": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
-        "responseTime": { "type": "string" },
-        "address": { "type": "object" }
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+$"
+        },
+        "privacyEmail": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+$"
+        },
+        "responseTime": {
+          "type": "string"
+        },
+        "address": {
+          "type": "object"
+        }
       }
     },
-
     "dataHandling": {
       "type": "object",
-      "required": ["retentionPeriodDays", "consentTextTemplate", "fieldsCollected"],
+      "required": [
+        "retentionPeriodDays",
+        "consentTextTemplate",
+        "fieldsCollected"
+      ],
       "properties": {
-        "retentionPeriodDays": { "type": "integer", "minimum": 1 },
+        "retentionPeriodDays": {
+          "type": "integer",
+          "minimum": 1
+        },
         "consentTextTemplate": {
           "type": "string",
           "pattern": "\\{\\{retention_days\\}\\}.*\\{\\{privacy_email\\}\\}"
         },
-        "fieldsCollected": { "type": "array", "items": { "type": "string" } }
+        "fieldsCollected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-
     "featuredCruises": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/cruise" }
+      "items": {
+        "$ref": "#/$defs/cruise"
+      }
     },
-
     "hotelAirBundles": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "summary", "fromPrice", "currency", "per", "asOf", "expires"],
+        "required": [
+          "id",
+          "name",
+          "summary",
+          "fromPrice",
+          "currency",
+          "per",
+          "asOf",
+          "expires"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "name": { "type": "string" },
-          "summary": { "type": "string" },
-          "fromPrice": { "type": "number", "minimum": 0 },
-          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-          "per": { "enum": ["person"] },
-          "asOf": { "$ref": "#/$defs/dateTime" },
-          "expires": { "$ref": "#/$defs/dateTime" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "fromPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "per": {
+            "enum": [
+              "person"
+            ]
+          },
+          "asOf": {
+            "$ref": "#/$defs/dateTime"
+          },
+          "expires": {
+            "$ref": "#/$defs/dateTime"
+          },
+          "ctaLabel": {
+            "type": "string"
+          },
+          "formPreset": {
+            "type": "object",
+            "properties": {
+              "hotelNights": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
-
     "faq": {
       "type": "object",
-      "required": ["items"],
+      "required": [
+        "items"
+      ],
       "properties": {
         "items": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "question", "answer"],
+            "required": [
+              "id",
+              "question",
+              "answer"
+            ],
             "properties": {
-              "id": { "type": "string" },
-              "question": { "type": "string" },
-              "answer": { "type": "string" }
+              "id": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              }
             }
           }
         }
       }
     },
-
     "packingList": {
       "type": "object",
-      "required": ["title", "categories"],
+      "required": [
+        "title",
+        "categories"
+      ],
       "properties": {
-        "title": { "type": "string" },
+        "title": {
+          "type": "string"
+        },
         "categories": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["name", "items"],
+            "required": [
+              "name",
+              "items"
+            ],
             "properties": {
-              "name": { "type": "string", "minLength": 1 },
-              "items": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
         }
       }
+    },
+    "quoteForm": {
+      "type": "object",
+      "properties": {
+        "ackEmail": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "subject",
+            "body"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "featuredSwitcher": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "organization": {
+      "type": "object",
+      "required": [
+        "areaServed"
+      ],
+      "properties": {
+        "logoUrl": {
+          "type": "string"
+        },
+        "priceRange": {
+          "type": "string"
+        },
+        "areaServed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "sameAs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contactLanguages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "knowsAbout": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "legalName": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "crawlers": {
+      "type": "object",
+      "required": [
+        "aiAgents",
+        "aiPolicy",
+        "disallow"
+      ],
+      "properties": {
+        "aiAgents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aiPolicy": {
+          "enum": [
+            "allow",
+            "block"
+          ]
+        },
+        "disallow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     }
   },
-
   "$defs": {
     "dateTime": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
       "description": "UTC ISO-8601, e.g. 2026-10-31T00:00:00Z"
     },
-
     "cruise": {
       "type": "object",
       "required": [
-        "id", "slug", "active", "line", "ship", "nights", "route", "departurePort",
-        "image", "includes", "anchorPrice", "priceAdjustments", "estimateBreakdownDefault",
-        "airProgram", "badges", "sailDates", "lead", "weight"
+        "id",
+        "slug",
+        "active",
+        "line",
+        "ship",
+        "nights",
+        "route",
+        "departurePort",
+        "image",
+        "includes",
+        "anchorPrice",
+        "priceAdjustments",
+        "estimateBreakdownDefault",
+        "airProgram",
+        "badges",
+        "sailDates",
+        "lead",
+        "weight"
       ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-        "slug": { "type": "string" },
-        "active": { "type": "boolean" },
-        "lead": { "type": "boolean" },
-        "weight": { "type": "number" },
-        "line": { "type": "string" },
-        "ship": { "type": "string" },
-        "nights": { "type": "integer", "minimum": 1 },
-        "route": { "type": "string" },
-        "departurePort": { "type": "string" },
-        "includes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "badges": { "type": "array", "items": { "type": "string" } },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "lead": {
+          "type": "boolean"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "line": {
+          "type": "string"
+        },
+        "ship": {
+          "type": "string"
+        },
+        "nights": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route": {
+          "type": "string"
+        },
+        "departurePort": {
+          "type": "string"
+        },
+        "includes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "badges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "image": {
           "type": "object",
-          "required": ["src", "alt", "width", "height"],
+          "required": [
+            "src",
+            "alt",
+            "width",
+            "height"
+          ],
           "properties": {
-            "src": { "type": "string" },
-            "alt": { "type": "string", "minLength": 1 },
-            "width": { "type": "integer" },
-            "height": { "type": "integer" },
-            "loading": { "enum": ["eager", "lazy"] }
+            "src": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "loading": {
+              "enum": [
+                "eager",
+                "lazy"
+              ]
+            }
           }
         },
         "anchorPrice": {
           "type": "object",
-          "required": ["amount", "asOf", "expires", "currency", "per", "basis", "includes"],
+          "required": [
+            "amount",
+            "asOf",
+            "expires",
+            "currency",
+            "per",
+            "basis",
+            "includes"
+          ],
           "properties": {
-            "amount": { "type": "number", "minimum": 0 },
-            "asOf": { "$ref": "#/$defs/dateTime" },
-            "expires": { "$ref": "#/$defs/dateTime" },
-            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-            "per": { "enum": ["person"] },
-            "cruiseOnlyBase": { "type": "number", "minimum": 0 },
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "asOf": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "expires": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "per": {
+              "enum": [
+                "person"
+              ]
+            },
+            "cruiseOnlyBase": {
+              "type": "number",
+              "minimum": 0
+            },
             "basis": {
               "type": "object",
-              "required": ["gateway", "cabin", "occupancy", "dateFlexibility", "airMode", "hotelNights"]
+              "required": [
+                "gateway",
+                "cabin",
+                "occupancy",
+                "dateFlexibility",
+                "airMode",
+                "hotelNights"
+              ]
             },
-            "includes": { "type": "array", "items": { "type": "string" } },
-            "excludes": { "type": "array", "items": { "type": "string" } }
+            "includes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excludes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
-        "priceAdjustments": { "type": "object" },
+        "priceAdjustments": {
+          "type": "object"
+        },
         "estimateBreakdownDefault": {
           "type": "array",
           "minItems": 2,
           "items": {
             "type": "object",
-            "required": ["label", "amount"],
-            "properties": { "label": { "type": "string" }, "amount": { "type": "number" }, "isTotal": { "type": "boolean" } }
+            "required": [
+              "label",
+              "amount"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "isTotal": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "airProgram": {
           "type": "object",
-          "required": ["mode", "offered"],
+          "required": [
+            "mode",
+            "offered"
+          ],
           "properties": {
-            "mode": { "type": "string" },
-            "offered": { "type": "boolean" },
-            "restrictedGateways": { "type": "array", "items": { "type": "string" } },
-            "note": { "type": "string" }
+            "mode": {
+              "type": "string"
+            },
+            "offered": {
+              "type": "boolean"
+            },
+            "restrictedGateways": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "note": {
+              "type": "string"
+            }
           }
         },
         "sailDates": {
@@ -310,8 +833,33 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["date", "label"],
-            "properties": { "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "label": { "type": "string" } }
+            "required": [
+              "date",
+              "label"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "activeWindow": {
+          "type": "object",
+          "description": "Cruise is shown only between start and end (inclusive). Checked at build time.",
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
           }
         }
       }

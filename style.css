@@ -28,6 +28,9 @@
   --sand-background: #faf6f0;
   --sand-navy: #0b2545;
   --sand-accent: #e76f51;
+  /* Text-safe variants (WCAG AA 4.5:1 on the light backgrounds) */
+  --sand-accent-strong: #b4462a;
+  --sand-primary-strong: #8a5a2b;
   --sand-dark: #1c2430;
 
   /* ---- Semantic status (NEW) ---- */
@@ -97,6 +100,10 @@ html { scroll-behavior: smooth; }
 }
 
 img { max-width: 100%; display: block; }
+/* The hidden attribute must always win over component display rules */
+[hidden] { display: none !important; }
+/* Controls that only work with JavaScript stay out of sight until script.js runs */
+.no-js .js-only { display: none !important; }
 
 .container { width: min(1080px, 92%); margin-inline: auto; }
 
@@ -114,8 +121,8 @@ img { max-width: 100%; display: block; }
 }
 
 /* ---------- Selection (FF + standard; -webkit for Safari/Chrome) ---------- */
-::selection { background: var(--sand-primary); color: #fff; }
-::-moz-selection { background: var(--sand-primary); color: #fff; }
+::selection { background: var(--sand-primary); color: var(--sand-navy); }
+::-moz-selection { background: var(--sand-primary); color: var(--sand-navy); }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -151,7 +158,7 @@ nav a:hover { color: #fff; }
   cursor: pointer;
   transition: background var(--ease);
 }
-.btn-primary { background: var(--sand-primary); color: #fff; }
+.btn-primary { background: var(--sand-primary); color: var(--sand-navy); } /* navy on sand = 6.8:1 */
 .btn-primary:hover { background: var(--sand-accent); }
 .btn-lg { font-size: 1.05rem; padding: 0.75rem 1.6rem; }
 .btn-secondary { background: var(--sand-secondary); color: #000; font-size: 0.9rem; }
@@ -245,18 +252,40 @@ a:focus-visible {
    ============================================================ */
 .featured-cruises { background: var(--sand-background); }
 
-.cruise-carousel {
+/* One featured panel at a time + a switcher rail beside it */
+.featured-stage {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1fr) 15rem;
   gap: 1.4rem;
+  align-items: start;
   margin-top: 1.5rem;
 }
-
-/* Lead card spans the full row and sits first */
-.cruise-carousel .cruise-card--lead {
-  grid-column: 1 / -1;
-  order: -1;
+.featured-panel[hidden] { display: none; }
+.featured-panel .cruise-media { aspect-ratio: 21 / 9; overflow: hidden; }
+.featured-panel > .cruise-card { height: 100%; }
+.featured-hotel {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 2.4rem 2rem; text-align: center; display: flex; flex-direction: column; gap: 0.8rem; align-items: center;
 }
+.featured-hotel h3 { font-size: 1.5rem; color: var(--sand-navy); }
+.featured-hotel p { max-width: 52ch; }
+.featured-hotel .price-from { justify-content: center; }
+
+.bundle-switcher { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 0.6rem; }
+.switcher-heading { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sand-navy); margin: 0 0 0.2rem; opacity: 0.8; }
+.switcher-btn {
+  width: 100%; align-self: stretch; font: inherit; text-align: left; cursor: pointer;
+  background: var(--surface); color: var(--sand-navy);
+  border: 2px solid transparent; border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 0.75rem 0.9rem;
+  display: flex; flex-direction: column; gap: 0.15rem;
+  transition: border-color var(--ease), transform var(--ease);
+}
+.switcher-btn:hover { transform: translateX(-3px); }
+.switcher-btn:focus-visible { outline: 3px solid var(--sand-navy); outline-offset: 2px; }
+.switcher-btn[aria-pressed="true"] { border-color: var(--sand-primary); }
+.switcher-btn .sw-name { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+.switcher-btn .sw-meta { font-size: 0.8rem; opacity: 0.7; }
 
 .cruise-card {
   background: var(--surface);
@@ -355,7 +384,7 @@ a:focus-visible {
 .price-amount {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--sand-accent);
+  color: var(--sand-accent-strong);
   font-variant-numeric: tabular-nums;
 }
 .price-unit {
@@ -451,7 +480,7 @@ a:focus-visible {
   color: var(--sand-navy);
 }
 .estimate-total .estimate-value {
-  color: var(--sand-accent);
+  color: var(--sand-accent-strong);
   font-variant-numeric: tabular-nums;
 }
 .estimate-caveat {
@@ -465,16 +494,6 @@ a:focus-visible {
 [aria-live="polite"].estimate-breakdown { /* no visual change intended */ }
 
 .cruise-cta { margin-top: auto; }
-
-/* ---------- Carousel controls ---------- */
-.carousel-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: 2rem;
-  flex-wrap: wrap;
-}
 
 /* ---------- Disclosures / no-JS fallback ---------- */
 .disclosure {
@@ -495,30 +514,16 @@ a:focus-visible {
 
 /* ---------- Featured cruises: responsive ---------- */
 @media (max-width: 900px) {
-  .cruise-carousel { grid-template-columns: repeat(2, 1fr); }
-  .cruise-carousel .cruise-card--lead { grid-column: 1 / -1; }
+  .featured-stage { grid-template-columns: 1fr; }
+  .bundle-switcher { order: -1; flex-direction: row; overflow-x: auto; gap: 0.6rem; padding-bottom: 0.4rem; scrollbar-width: thin; align-items: stretch; }
+  .switcher-heading { display: none; }
+  .switcher-btn { flex: 0 0 auto; width: auto; max-width: 14rem; }
+  .switcher-btn:hover { transform: none; }
 }
 
 @media (max-width: 720px) {
-  /* Single column with horizontal snap-scroll — swipeable on touch */
-  .cruise-carousel {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 86%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.6rem;
-    /* FF: thin scrollbar instead of the chunky default */
-    scrollbar-width: thin;
-    scrollbar-color: var(--sand-primary) transparent;
-  }
-  .cruise-carousel .cruise-card--lead { grid-column: auto; }
-  .cruise-card { scroll-snap-align: center; }
   .cruise-card:hover { transform: none; } /* no hover lift on touch */
   .cruise-facts { grid-template-columns: 1fr 1fr; }
-  .carousel-controls { flex-direction: column; }
-  .carousel-controls .btn { width: 100%; text-align: center; }
 }
 
 /* ============================================================
@@ -562,14 +567,14 @@ a:focus-visible {
 
 /* Best value — the merchandising highlight */
 .badge-best-value {
-  background: var(--sand-accent);
+  background: var(--sand-accent-strong);
   color: #fff;
 }
 
 /* Limited availability */
 .badge-limited {
   background: #ffe3de;
-  color: var(--sand-accent);
+  color: #9a3a21; /* 5.8:1 on its pink background (the accent-strong token is 4.49:1 here) */
 }
 
 /* ============================================================
@@ -715,15 +720,15 @@ a:focus-visible {
   gap: 0.5rem;
   aspect-ratio: 4 / 5;
   border-radius: 12px;
-  background: var(--sand-accent);
-  color: rgba(255, 255, 255, 0.75);
+  background: var(--sand-accent-strong);
+  color: #fff;
 }
 
 .photo-placeholder span { font-size: 3rem; }
 
 .about-name strong {
   font-size: 1.25rem;
-  color: var(--sand-primary);
+  color: var(--sand-primary-strong);
 }
 
 .about-title {
@@ -859,7 +864,7 @@ textarea { resize: vertical; }
   border: none;
   border-radius: var(--radius-pill);
   background: var(--sand-primary);
-  color: #fff;
+  color: var(--sand-navy);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -980,7 +985,6 @@ textarea { resize: vertical; }
   /* --- Mode 1: default page print --- */
   .site-header,
   .pack-trigger,
-  .carousel-controls,
   .cruise-toggle,
   .cruise-preferences,
   .lodging-preference,
@@ -1002,12 +1006,17 @@ textarea { resize: vertical; }
     page-break-inside: avoid;
   }
   .cruise-card:hover { transform: none; }
-  .cruise-carousel { display: block; }
+  .featured-stage { display: block; }
+  .bundle-switcher { display: none !important; }
   .cruise-card { margin-bottom: 1.5rem; }
   a[href]::after {
     content: " (" attr(href) ")";
     font-size: 0.75rem;
   }
+
+  /* The drawer and its overlay never print over the page in Mode 1 */
+  body:not(.print-checklist) #packPanel,
+  body:not(.print-checklist) #packOverlay { display: none !important; }
 
   /* --- Mode 2: checklist only (body.print-checklist) --- */
   body.print-checklist > *:not(#packPanel) { display: none !important; }
@@ -1056,3 +1065,18 @@ textarea { resize: vertical; }
   padding: 0.45rem 0.8rem; border-top-right-radius: 6px; opacity: 0.9; pointer-events: none;
 }
 @media print { .variant-ribbon { display: none !important; } }
+
+/* ---------- Prefill feedback + hotel-air staleness ---------- */
+.prefill-note {
+  background: var(--sand-light, #fefae0);
+  border-left: 4px solid var(--sand-primary, #d4a373);
+  padding: 0.6rem 0.9rem; margin: 0 0 1rem; border-radius: 0 6px 6px 0; font-size: 0.9rem;
+}
+.form-row.prefilled input,
+.form-row.prefilled select { box-shadow: 0 0 0 2px var(--sand-primary, #d4a373); }
+.hotel-air-card.is-stale .price-amount,
+.hotel-air-card.is-stale .price-label,
+.hotel-air-card.is-stale .price-unit { display: none; }
+
+/* Spam-trap field: off-screen rather than display:none (bots skip hidden inputs) */
+.hp-field { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

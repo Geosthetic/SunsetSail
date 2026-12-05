@@ -24,6 +24,8 @@
  *             fallback, print-checklist class gate
  */
 
+document.documentElement.classList.remove('no-js'); // JS-only controls may now show
+
 /* ------------------------------------------------------------------
  * CONFIG
  * ------------------------------------------------------------------ */
@@ -161,42 +163,68 @@ function computeEstimate(cruise, cardEl) {
       badOpt.disabled = !airAllowed(cruise, 'airMode', 'cruise_line_air', selections);
     }
   }
+  if (violation && airSelect) {
+    // Never leave an impossible combination selected: the estimate, the quote
+    // snapshot and the form would disagree. Switch to the next allowed air
+    // option, explain why, and recompute.
+    const fallback = [...airSelect.options].find(o => o.value !== 'cruise_line_air' && !o.disabled);
+    if (fallback) {
+      airSelect.value = fallback.value;
+      const airport = cardEl.querySelector('[data-dimension="homeAirport"]');
+      const where = airport ? airport.options[airport.selectedIndex].text.replace(/\s+—\s+included$/, '') : selections.homeAirport;
+      if (note) {
+        note.textContent = `Cruise-line air isn't offered from ${where}, so we switched to ` +
+          `${fallback.text.toLowerCase()}. You can pick another air option.`;
+        note.dataset.reason = 'air-switched';
+      }
+      computeEstimate(cruise, cardEl);
+      return;
+    }
+  }
   if (violation) {
     if (note) {
       note.textContent = `Cruise-line air isn't available from ${selections.homeAirport}. ` +
         `Choose independent air or cruise-only.`;
       note.dataset.reason = 'air-restricted';
     }
-    // Hold the last valid estimate rather than showing a bogus total
+    // No valid alternative exists: hold the last valid estimate and block the snapshot
+    const cta = cardEl.querySelector('[data-prefill]');
+    if (cta) delete cta.dataset.estimate;
     return;
   } else if (note && note.dataset.reason === 'air-restricted') {
     note.textContent = note.dataset.defaultText || '';
     delete note.dataset.reason;
   }
 
-  /* Breakdown: anchor line + one line per non-zero delta */
-  const lines = [{ label: 'Anchor price', amount: anchor }];
+  /* Breakdown: one line per non-zero adjustment from the starting price */
+  const adjustments = [];
   ESTIMATE_DIMENSIONS.forEach(dim => {
     const delta = cruise.priceAdjustments?.[dim]?.[selections[dim]];
     if (typeof delta === 'number' && delta !== 0) {
-      lines.push({ label: dimensionLabel(dim, selections[dim]), amount: delta });
+      adjustments.push({ label: dimensionLabel(dim, selections[dim]), amount: delta });
     }
   });
 
   const breakdown = cardEl.querySelector('.estimate-breakdown');
   if (breakdown) {
-    breakdown.innerHTML =
-      lines.map(l => `
-        <div class="estimate-line">
-          <span>${escapeHtml(l.label)}</span>
-          <span class="estimate-value">${fmtDelta(l.amount)}</span>
-        </div>`).join('') +
-      `<div class="estimate-total">
-         <span>Your estimated total</span>
-         <span class="estimate-value">${money(total)}</span>
-       </div>
-       <p class="estimate-caveat">Estimate only — your final price is confirmed
-       in a written offer from your advisor.</p>`;
+    // Keep the server-rendered, itemised breakdown (and its data-driven caveat)
+    // until the visitor actually changes something.
+    if (breakdown.dataset.serverHtml === undefined) breakdown.dataset.serverHtml = breakdown.innerHTML;
+    if (!adjustments.length) {
+      breakdown.innerHTML = breakdown.dataset.serverHtml;
+    } else {
+      const tpl = document.createElement('template'); tpl.innerHTML = breakdown.dataset.serverHtml;
+      const caveat = tpl.content.querySelector('.estimate-caveat')?.textContent.trim() || '';
+      const b = cruise.anchorPrice?.basis || {};
+      const basis = [dimensionValue('cabinCategory', b.cabin).toLowerCase(), dimensionValue('occupancy', b.occupancy).toLowerCase(), b.gateway && `from ${b.gateway}`]
+        .filter(Boolean).join(', ');
+      breakdown.innerHTML =
+        `<p class="estimate-line"><span>Starting price${basis ? ` (${escapeHtml(basis)})` : ''}</span><span class="estimate-value">${money(anchor)}</span></p>` +
+        adjustments.map(l => `
+        <p class="estimate-line"><span>${escapeHtml(l.label)}</span><span class="estimate-value">${fmtDelta(l.amount)}</span></p>`).join('') +
+        `<p class="estimate-total"><span>Your estimated total, per person</span><span class="estimate-value">${money(total)}</span></p>` +
+        (caveat ? `<p class="estimate-caveat">${escapeHtml(caveat)}</p>` : '');
+    }
     breakdown.setAttribute('aria-live', 'polite');
   }
 
@@ -210,16 +238,14 @@ function computeEstimate(cruise, cardEl) {
   }
 }
 
+/* Human labels come from bundles.json → estimatorLabels (same names as the dropdowns) */
+function dimensionValue(dim, key) {
+  if (key == null) return '';
+  return cruiseData?.estimatorLabels?.dimensions?.[dim]?.options?.[key] || String(key).replace(/_/g, ' ');
+}
 function dimensionLabel(dim, key) {
-  const dict = {
-    homeAirport: `From ${key.replace(/_/g, ' ')}`,
-    dateFlexibility: 'Date flexibility',
-    airMode: key.replace(/_/g, ' '),
-    cabinCategory: key.replace(/_/g, ' '),
-    occupancy: key.replace(/_/g, ' '),
-    hotelNights: key === 'none' ? 'No hotel stay' : `Hotel (${key.replace(/_/g, ' ')})`
-  };
-  return dict[dim] || key;
+  const title = cruiseData?.estimatorLabels?.dimensions?.[dim]?.title || dim;
+  return `${title}: ${dimensionValue(dim, key)}`;
 }
 
 function money(n) { return `$${Number(n).toLocaleString()}`; }
@@ -241,7 +267,7 @@ function disableEstimator(cardEl, cruise) {
 function applyStaleness(cruise, cardEl) {
   const expiry = parseTs(cruise?.anchorPrice?.expires);
   if (Number.isNaN(expiry)) return;
-  const fresh = Date.now() < expiry;
+  const fresh = Date.now() < expiry && cardEl.dataset.noDepartures !== 'true';
   const dd = cruiseData?.displayDefaults || {};
   const cta = cardEl.querySelector('[data-prefill]');
   if (cta && !cta.dataset.originalText) cta.dataset.originalText = cta.textContent; // cache before first overwrite
@@ -251,6 +277,11 @@ function applyStaleness(cruise, cardEl) {
     cardEl.classList.add('is-stale');
     cardEl.querySelectorAll('[data-dimension]').forEach(el => el.disabled = true);
     cardEl.querySelector('.estimate-breakdown')?.setAttribute('hidden', '');
+    // No dead controls: the preferences can't change an expired price
+    const toggle = cardEl.querySelector('.cruise-toggle');
+    if (toggle) { toggle.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+    const prefs = cardEl.querySelector('.cruise-preferences');
+    if (prefs) prefs.hidden = true;
     if (cta) cta.textContent = dd.staleCta || 'Request current pricing';
     if (stale) { stale.hidden = false; if (dd.staleMessage) stale.textContent = dd.staleMessage; }
   } else if (cardEl.classList.contains('is-stale')) {
@@ -258,18 +289,73 @@ function applyStaleness(cruise, cardEl) {
     cardEl.classList.remove('is-stale');
     cardEl.querySelectorAll('[data-dimension]').forEach(el => el.disabled = false);
     cardEl.querySelector('.estimate-breakdown')?.removeAttribute('hidden');
+    const toggle = cardEl.querySelector('.cruise-toggle');
+    if (toggle) toggle.hidden = false;
     if (cta && cta.dataset.originalText) cta.textContent = cta.dataset.originalText;
     if (stale) stale.hidden = true;
   }
 }
 
+/* ------------------------------------------------------------------
+ * SAIL DATES — the page is static, so a sailing that departs between
+ * deploys would stay listed. Re-check against today in the browser;
+ * when no departures remain, the card degrades like an expired price.
+ * ------------------------------------------------------------------ */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function refreshSailDates() {
+  let anyGone = false;
+  document.querySelectorAll('[data-role="sail-dates"]').forEach(dd => {
+    let dates = [];
+    try { dates = JSON.parse(dd.dataset.sailDates || '[]'); } catch (_) { return; }
+    const left = dates.filter(d => Date.parse(`${d}T23:59:59Z`) >= Date.now());
+    if (left.length === dates.length) return;
+    dd.dataset.sailDates = JSON.stringify(left);
+    const card = dd.closest('[data-cruise-id]');
+    if (!left.length) {
+      dd.textContent = 'New dates coming soon';
+      if (card) card.dataset.noDepartures = 'true';
+      anyGone = true;
+      return;
+    }
+    const parts = left.map(d => { const t = new Date(`${d}T00:00:00Z`); return { m: MONTHS[t.getUTCMonth()], d: t.getUTCDate(), y: t.getUTCFullYear() }; });
+    dd.textContent = parts.every(x => x.y === parts[0].y)
+      ? `${parts.map(x => `${x.m} ${x.d}`).join(' · ')}, ${parts[0].y}`
+      : parts.map(x => `${x.m} ${x.d}, ${x.y}`).join(' · ');
+  });
+  return anyGone;
+}
+
+function applyHotelAirStaleness() {
+  if (!cruiseData) return;
+  const dd = cruiseData.displayDefaults || {};
+  document.querySelectorAll('[data-hotel-air-id]').forEach(card => {
+    const item = (cruiseData.hotelAirBundles || []).find(h => h.id === card.dataset.hotelAirId);
+    const expiry = parseTs(item?.expires);
+    if (Number.isNaN(expiry)) return;
+    const cta = card.querySelector('[data-prefill]');
+    if (cta && !cta.dataset.originalText) cta.dataset.originalText = cta.textContent;
+    const stale = card.querySelector('.price-stale');
+    if (Date.now() >= expiry) {
+      card.classList.add('is-stale');
+      if (cta) cta.textContent = dd.staleCta || 'Request current pricing';
+      if (stale) stale.hidden = false;
+    } else if (card.classList.contains('is-stale')) {
+      card.classList.remove('is-stale');
+      if (cta && cta.dataset.originalText) cta.textContent = cta.dataset.originalText;
+      if (stale) stale.hidden = true;
+    }
+  });
+}
+
 function startStalenessClock() {
   setInterval(() => {
+    refreshSailDates();
     if (!cruiseData) return;
     document.querySelectorAll('[data-cruise-id]').forEach(cardEl => {
       const cruise = findCruise(cardEl.dataset.cruiseId);
       if (cruise) applyStaleness(cruise, cardEl);
     });
+    applyHotelAirStaleness();
   }, STALE_POLL_MS);
 }
 
@@ -302,7 +388,14 @@ function wireEstimators() {
     if (note) note.dataset.defaultText = note.textContent;
 
     cardEl.querySelectorAll('[data-dimension]').forEach(select => {
-      select.addEventListener('change', () => computeEstimate(cruise, cardEl));
+      select.addEventListener('change', () => {
+        // A visitor's own change clears the "we switched your air option" notice
+        if (note && note.dataset.reason === 'air-switched') {
+          note.textContent = note.dataset.defaultText || '';
+          delete note.dataset.reason;
+        }
+        computeEstimate(cruise, cardEl);
+      });
     });
     computeEstimate(cruise, cardEl); // initial paint (should equal anchor)
   });
@@ -322,12 +415,151 @@ async function submitQuote(payload) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload) }
     );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return { ok: true };
+    if (res.ok) return { ok: true };
+    // A 4xx means the server understood and REJECTED the request — the visitor must fix it.
+    // Only outages (network errors, 5xx) fall back to the email hand-off.
+    if (res.status >= 400 && res.status < 500) {
+      let body = {};
+      try { body = await res.json(); } catch (_) {}
+      return { ok: false, rejected: true, status: res.status, fields: body.fields || [] };
+    }
+    throw new Error(`HTTP ${res.status}`);
   } catch (err) {
     console.warn('Quote API unavailable; falling back to mailto handoff.', err);
     return { ok: false, payload };
   }
+}
+
+const FIELD_INPUTS = { name: 'qName', email: 'qEmail', consent: 'qConsent' };
+const FIELD_NAMES = { name: 'your name', email: 'a valid email address (e.g. name@example.com)', consent: 'the privacy consent' };
+
+/* ------------------------------------------------------------------
+ * PREFILL — every "Request this sailing" / bundle button carries the
+ * visitor's choices into the quote form (all stay editable).
+ * ------------------------------------------------------------------ */
+const OCCUPANCY_TO_PARTY = { solo: 1, '2_adults': 2, '3_or_4_guests': 3 };
+
+function setField(id, value) {
+  const el = document.getElementById(id);
+  if (!el || value == null || value === '') return false;
+  if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === value)) return false;
+  el.value = value;
+  el.closest('.form-row')?.classList.add('prefilled');
+  return true;
+}
+
+function readCardSelections(card) {
+  const out = {};
+  card.querySelectorAll('[data-dimension]').forEach(s => {
+    out[s.dataset.dimension] = s.value;
+    out[`${s.dataset.dimension}Label`] = (s.options[s.selectedIndex]?.text || '').replace(/\s+—\s+included$/, '').trim();
+  });
+  return out;
+}
+
+function applyPrefill(cta) {
+  const form = document.getElementById('quoteForm');
+  if (!form) return;
+  form.querySelectorAll('.prefilled').forEach(r => r.classList.remove('prefilled'));
+  const carried = [];
+  const id = cta.dataset.prefill;
+  let snapshot = null;
+  if (setField('qInterest', id)) carried.push('sailing or bundle');
+
+  const card = cta.closest('[data-cruise-id]');
+  const hotelCard = cta.closest('[data-hotel-air-id]');
+
+  if (card) {
+    const sel = readCardSelections(card);
+    if (setField('qDeparture', sel.homeAirportLabel)) carried.push('departure airport');
+    if (setField('qFlexibility', sel.dateFlexibility)) carried.push('date flexibility');
+    if (setField('qAirMode', sel.airMode)) carried.push('air arrangement');
+    if (setField('qCabin', sel.cabinCategory)) carried.push('cabin');
+    if (setField('qHotelNights', sel.hotelNights)) carried.push('hotel nights');
+    const party = OCCUPANCY_TO_PARTY[sel.occupancy];
+    const partyEl = document.getElementById('qParty');
+    if (party && partyEl) { partyEl.value = party; partyEl.closest('.form-row')?.classList.add('prefilled'); carried.push('travelers'); }
+
+    // Only snapshot a total the estimator actually computed for THESE selections
+    if (!card.classList.contains('is-stale') && cta.dataset.estimate) {
+      const picked = {};
+      ESTIMATE_DIMENSIONS.forEach(dim => { picked[dim] = sel[dim]; });
+      snapshot = {
+        kind: 'cruise', bundleId: id, cruiseId: id,
+        estimateTotal: Number(cta.dataset.estimate),
+        selections: picked,
+        priceAsOf: cta.dataset.priceAsOf || card.dataset.priceAsOf || '',
+        validThrough: cta.dataset.validThrough || card.dataset.priceExpires || ''
+      };
+    }
+  } else if (hotelCard) {
+    let preset = {};
+    try { preset = JSON.parse(cta.dataset.formPreset || '{}'); } catch (_) {}
+    if (setField('qHotelNights', preset.hotelNights)) carried.push('hotel nights');
+    const lodge = document.querySelector('.lodging-preference input[name="lodgingPreference"]:checked');
+    if (lodge && setField('qLodging', lodge.value)) carried.push('lodging preference');
+    if (!hotelCard.classList.contains('is-stale')) {
+      snapshot = {
+        kind: 'hotel_air', bundleId: id,
+        estimateTotal: Number(hotelCard.dataset.anchorPrice) || null,
+        selections: { lodgingPreference: lodge ? lodge.value : null },
+        priceAsOf: hotelCard.dataset.priceAsOf || '',
+        validThrough: hotelCard.dataset.priceExpires || ''
+      };
+    }
+  }
+
+  const snapEl = document.getElementById('qEstimateSnapshot');
+  if (snapEl) snapEl.value = snapshot ? JSON.stringify(snapshot) : '';
+
+  const note = document.getElementById('prefillNote');
+  if (note) {
+    const stale = (card || hotelCard)?.classList.contains('is-stale');
+    note.textContent = stale
+      ? 'Pricing for this option has expired — your advisor will confirm current pricing in your written offer.'
+      : `Carried over from your selections: ${carried.join(', ')}. You can change anything below.`;
+    note.hidden = !carried.length && !stale;
+  }
+}
+
+/* Forget the carried-over price context (after sending, or when the visitor
+   picks a different sailing by hand) so it can never ride along with an
+   unrelated request. */
+function clearPrefill() {
+  const snapEl = document.getElementById('qEstimateSnapshot');
+  if (snapEl) { snapEl.value = ''; snapEl.defaultValue = ''; }
+  document.querySelectorAll('#quoteForm .prefilled').forEach(r => r.classList.remove('prefilled'));
+  const note = document.getElementById('prefillNote');
+  if (note) { note.hidden = true; note.textContent = ''; }
+}
+
+function wirePrefill() {
+  document.querySelectorAll('[data-prefill]').forEach(cta => {
+    cta.addEventListener('click', () => applyPrefill(cta));
+  });
+  const interest = document.getElementById('qInterest');
+  if (interest) interest.addEventListener('change', () => {
+    let snap = null;
+    try { snap = JSON.parse(document.getElementById('qEstimateSnapshot')?.value || 'null'); } catch (_) {}
+    if (snap && snap.bundleId !== interest.value) clearPrefill();
+  });
+}
+
+/* Lodging: the segmented control in "Hotels + Airfare" and the form's
+   dropdown are one preference — keep them in step both ways. */
+function wireLodgingSync() {
+  const sel = document.getElementById('qLodging');
+  const radios = document.querySelectorAll('.lodging-preference input[name="lodgingPreference"]');
+  if (!sel || !radios.length) return;
+  radios.forEach(r => r.addEventListener('change', () => {
+    if (!r.checked) return;
+    sel.value = r.value;
+    sel.closest('.form-row')?.classList.add('prefilled');
+  }));
+  sel.addEventListener('change', () => {
+    radios.forEach(r => { r.checked = (r.value === sel.value); });
+    radios.forEach(r => { if (r.checked) r.dispatchEvent(new Event('change', { bubbles: true })); });
+  });
 }
 
 function collectSnapshot(ctaData) {
@@ -346,18 +578,8 @@ function wireQuoteForm() {
   const status = document.getElementById('formStatus');
   if (!form) return;
 
-  /* Prefill from any cruise CTA click */
-  document.querySelectorAll('[data-prefill]').forEach(cta => {
-    cta.addEventListener('click', () => {
-      const select = document.getElementById('qInterest');
-      if (select) select.value = cta.dataset.prefill;
-      const lastSnap = collectSnapshot(cta.dataset);
-      if (lastSnap) {
-        const snapEl = document.getElementById('qEstimateSnapshot');
-        if (snapEl) snapEl.value = JSON.stringify(lastSnap);
-      }
-    });
-  });
+  wirePrefill();
+  wireLodgingSync();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -372,6 +594,10 @@ function wireQuoteForm() {
     }
 
     const formData = Object.fromEntries(new FormData(form));
+    if (formData.website) {            // spam trap filled: pretend success, send nothing anywhere
+      status.className = 'success'; status.textContent = 'Thanks! Your quote request was received.'; form.reset(); return;
+    }
+    delete formData.website;
     formData.partySize = Number(formData.partySize) || 2;
     formData.lodgingRequired = formData.lodgingRequired === 'true';
     formData.submittedAt = new Date().toISOString();
@@ -383,10 +609,25 @@ function wireQuoteForm() {
     status.textContent = 'Sending your request…';
     const result = await submitQuote(formData);
 
+    if (result.rejected) {
+      status.className = 'error';
+      const f = (result.fields || []).filter(x => FIELD_NAMES[x]);
+      status.textContent = f.length
+        ? `Please check ${f.map(x => FIELD_NAMES[x]).join(' and ')}, then send again.`
+        : (result.status === 413 ? 'Your message is too long — please shorten the notes and send again.' : 'Please check the form and send again.');
+      const first = f.length && document.getElementById(FIELD_INPUTS[f[0]]);
+      if (first) { first.setAttribute('aria-invalid', 'true'); first.focus(); first.addEventListener('input', () => first.removeAttribute('aria-invalid'), { once: true }); }
+      return;
+    }
+
     if (result.ok) {
       status.className = 'success';
-      status.textContent = 'Thanks! Your quote request was received — expect a reply within 1 business day.';
+      const reply = form.dataset.responseTime || cruiseData?.contact?.responseTime || 'soon';
+      status.textContent = `Thanks! Your quote request was received — expect a reply ${reply}.`;
       form.reset();
+      clearPrefill(); // reset() does not clear hidden inputs
+      document.querySelectorAll('.lodging-preference input[name="lodgingPreference"]').forEach(r => { r.checked = false; });
+      document.querySelectorAll('.segmented').forEach(g => g.dispatchEvent(new Event('change')));
     } else {
       const s = formData.estimateSnapshot || {};
       const subject = encodeURIComponent(
@@ -399,6 +640,7 @@ function wireQuoteForm() {
         `Bundle Interest: ${formData.interest || 'Not specified'}\n` +
         `Travelers: ${formData.partySize}\n` +
         `Preferred Dates: ${formData.preferredDates || 'Flexible'}\n` +
+        `Pre-cruise hotel nights: ${formData.hotelNights || 'Not specified'}\n` +
         `Lodging Preference: ${formData.lodgingPreference || 'None'}${formData.lodgingRequired ? ' (REQUIRED — must be met)' : ''}\n` +
         `Budget Tier: ${formData.budgetTier || 'Not specified'}\n` +
         (s.estimateTotal ? `Estimated Total Seen: ${money(s.estimateTotal)} ` +
@@ -407,7 +649,13 @@ function wireQuoteForm() {
         `Traveler Info: ${formData.travelerInfo || 'Not provided'}\n` +
         `Notes: ${formData.notes}`
       );
-      window.location.href = `mailto:quotes@sunsetsailtravel.example?subject=${subject}&body=${body}`;
+      const to = form.dataset.quoteEmail || cruiseData?.contact?.email;
+      if (!to) {
+        status.className = 'error';
+        status.textContent = 'Sorry — we couldn\'t send your request. Please call us or try again shortly.';
+        return;
+      }
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
       status.textContent = 'Opening your email app to finish sending the request…';
     }
   });
@@ -429,23 +677,23 @@ function wireSegmentedControls() {
 }
 
 /* ------------------------------------------------------------------
- * CAROUSEL CONTROLS — arrow-key + button scrolling (mobile row)
+ * BUNDLE SWITCHER — one featured panel visible at a time; the rail
+ * beside it swaps to any other bundle. Without JS every panel simply
+ * stacks (the rail stays hidden), so nothing is lost.
  * ------------------------------------------------------------------ */
-function wireCarouselControls() {
-  const track = document.querySelector('.cruise-carousel');
-  const controls = document.querySelector('.carousel-controls');
-  if (!track || !controls) return;
-  const step = () => (track.querySelector('.cruise-card')?.offsetWidth || 320) + 20;
-  controls.querySelectorAll('button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      track.scrollBy({ left: btn.dataset.dir === 'prev' ? -step() : step(), behavior: 'smooth' });
-    });
-  });
-  track.setAttribute('tabindex', '0');
-  track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); track.scrollBy({ left: -step(), behavior: 'smooth' }); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); track.scrollBy({ left:  step(), behavior: 'smooth' }); }
-  });
+function wireBundleSwitcher() {
+  const rail = document.getElementById('bundleSwitcher');
+  const panels = [...document.querySelectorAll('.featured-panel')];
+  if (!rail || panels.length < 2) return;
+  const buttons = [...rail.querySelectorAll('[data-switch]')];
+  if (!buttons.length) return;
+  const show = (id) => {
+    panels.forEach(p => { p.hidden = p.dataset.panelId !== id; });
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.switch === id)));
+  };
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.switch)));
+  show(buttons[0].dataset.switch);
+  rail.hidden = false;
 }
 
 /* ------------------------------------------------------------------
@@ -531,17 +779,35 @@ const PackList = (() => {
     progress.textContent = all.length ? `${all.filter(b => b.checked).length} of ${all.length} packed` : '';
   }
 
+  /* aria-modal is a promise: while open, the rest of the page is inert and
+     Tab / Shift+Tab cycle inside the panel. */
+  const background = () => [...document.body.children].filter(el => el !== panel && el !== overlay && el.tagName !== 'SCRIPT');
+  const focusables = () => [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  function trapTab(e) {
+    if (e.key !== 'Tab' || !panel.classList.contains('open')) return;
+    const f = focusables(); if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
   function open() {
     lastFocus = document.activeElement;
     overlay.hidden = false; panel.hidden = false;
+    background().forEach(el => { el.inert = true; });
     requestAnimationFrame(() => { panel.classList.add('open'); overlay.classList.add('show'); });
     trigger.setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', trapTab);
     Sfx.paper(1);
     panel.querySelector('.pack-close')?.focus();
   }
   function close() {
     panel.classList.remove('open'); overlay.classList.remove('show');
     trigger.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', trapTab);
+    background().forEach(el => { el.inert = false; });
     Sfx.paper(0.7);
     setTimeout(() => { overlay.hidden = true; panel.hidden = true; }, 260);
     (lastFocus || trigger).focus();
@@ -625,10 +891,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   PackList.init(); // works from pre-rendered markup, independent of data load
   cruiseData = await loadCruiseData();
   PackList.hydrate(cruiseData && cruiseData.packingList);
+  refreshSailDates();
+  wireBundleSwitcher();
   wirePreferenceToggles();
   wireEstimators();
+  applyHotelAirStaleness();
   wireQuoteForm();
   wireSegmentedControls();
-  wireCarouselControls();
   startStalenessClock();
 });
