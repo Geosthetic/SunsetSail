@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "description": "Sunset & Sail Travel \u2014 static site generated from data/bundles.json",
   "main": "script.js",
-  "directories": {
-    "doc": "doc"
-  },
   "scripts": {
     "build": "node build.js",
     "build:production": "node build.js --mode=production",

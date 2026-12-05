@@ -636,7 +636,7 @@
       "enabled": false,
       "subject": "We received your quote request — Sunset & Sail Travel",
       "body": "Hi {name},\n\nThanks for your request. A travel advisor will review it and reply within 1 business day with a written offer. Nothing has been booked or charged.\n\n— Sunset & Sail Travel",
-      "note": "CLIENT TO APPROVE wording and turn on. Requires the Microsoft 365 mailbox settings in doc/WHO_DOES_WHAT.md."
+      "note": "CLIENT TO APPROVE wording and turn on. Requires Microsoft 365 quote delivery to be configured for the site."
     }
   },
   "featuredSwitcher": {
