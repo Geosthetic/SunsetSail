@@ -8,6 +8,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# PRIVATE CLIENT REVIEW: while the client reviews the mock-data site, main builds WITHOUT the launch
+# gate and the whole site is noindex + robots Disallow. AT LAUNCH: delete this block (and
+# REVIEW_BUILD), set mockData to false, fill in real data; the launch gate then applies again.
+[context.production.environment]
+  REVIEW_BUILD = "true"
+
 [context.deploy-preview]
   command = "node build.js --mode=preview"
 [context.branch-deploy]
