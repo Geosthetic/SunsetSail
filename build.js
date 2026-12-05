@@ -29,10 +29,14 @@ const argv = Object.fromEntries(process.argv.slice(2).map(a => {
 const MODE = argv.mode === 'production' ? 'production' : 'preview';
 const OUT = path.resolve(ROOT, argv.out || 'dist');
 const NOW = argv.now ? new Date(`${argv.now}T00:00:00Z`) : new Date();
-const PROD = MODE === 'production';
+// REVIEW_BUILD=true (set in netlify.toml while the client reviews mock data): the production site
+// is built WITHOUT the launch gate and is kept out of search engines and AI crawlers.
+// Remove it from netlify.toml at launch; the gate then applies again.
+const REVIEW = process.env.REVIEW_BUILD === 'true';
+const PROD = MODE === 'production' && !REVIEW;
 // Netlify sets CONTEXT (production | deploy-preview | branch-deploy | dev). Only the production
 // site may be indexed: Netlify marks deploy previews noindex itself, but NOT branch deploys.
-const PRIVATE_CONTEXT = !!process.env.CONTEXT && process.env.CONTEXT !== 'production';
+const PRIVATE_CONTEXT = REVIEW || (!!process.env.CONTEXT && process.env.CONTEXT !== 'production');
 
 const errors = [];
 const warnings = [];
@@ -166,6 +170,7 @@ function walk(v, p, hit) {
   else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${p}[${i}]`, hit));
   else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, p ? `${p}.${k}` : k, hit));
 }
+if (REVIEW && data.mockData !== true) warn('REVIEW_BUILD is still on but mockData is false: the site is hidden from search engines. Remove REVIEW_BUILD from netlify.toml to launch.');
 if (data.mockData === true) (PROD ? err : warn)('MOCK DATA — bundles.json has mockData: true. Replace every placeholder, then set mockData to false.');
 if (mediaKitSrc && mediaKitSrc.mockData === true) (PROD ? err : warn)('MOCK DATA — agents/media-kit.json has mockData: true.');
 if (PROD) {
@@ -603,7 +608,7 @@ function labelOf(dim, key) {
 function buildRobotsTxt() {
   const cr = data.crawlers, base = data.site.baseUrl.replace(/\/$/, '');
   if (PRIVATE_CONTEXT) {
-    return `# ${data.site.name} — ${process.env.CONTEXT} build: not for search engines or AI crawlers\nUser-agent: *\nDisallow: /\n`;
+    return `# ${data.site.name} — ${REVIEW ? 'private review build' : process.env.CONTEXT + ' build'}: not for search engines or AI crawlers\nUser-agent: *\nDisallow: /\n`;
   }
   const rules = (allowAll) => [allowAll ? 'Allow: /' : 'Disallow: /', ...(allowAll ? cr.disallow.map(p => `Disallow: ${p}`) : [])].join('\n');
   const out = [
@@ -776,7 +781,7 @@ const pages = {};
 Object.keys(VARIANTS).forEach(id => { pages[id] = renderPage(template, id); });
 
 const report = () => {
-  console.log(`\nSunset & Sail build — mode: ${MODE} · today: ${isoDay(NOW.toISOString())} · production variant: ${PROD_ID}`);
+  console.log(`\nSunset & Sail build — mode: ${MODE} · today: ${isoDay(NOW.toISOString())} · production variant: ${PROD_ID}${REVIEW ? ' · PRIVATE REVIEW BUILD (launch gate off, noindex)' : ''}`);
   warnings.forEach(w => console.log(`  ⚠  ${w}`));
   errors.forEach(e => console.log(`  ✖  ${e}`));
 };
