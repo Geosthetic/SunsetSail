@@ -44,7 +44,7 @@ Client also supplies (outside the code): host-agency / CLIA / seller-of-travel r
 | Audit history | `doc/AUDIT_LOG.md` (40 entries) |
 | Guides | `doc/on_Github.odt`, `doc/on_Netlify.odt`, `doc/on_Other_Platforms_and_Software.odt` (setup and workflow), plus the Project Directory Map |
 | Secrets / env (Netlify) | Microsoft 365 delivery: `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_SENDER`, optional `QUOTE_TO`. Or generic: `QUOTE_WEBHOOK_URL`. |
-| Secrets (GitHub, optional) | `ALERT_WEBHOOK_URL` (urgent price alerts), `NETLIFY_BUILD_HOOK` (weekly rebuild so departed sailings and closed featured windows drop off without a commit) |
+| Secrets (GitHub, optional) | `ALERT_WEBHOOK_URL` (urgent price alerts: a Slack incoming-webhook URL, or a Discord webhook URL with `/slack` added to the end, because the alert is sent in Slack's format), `NETLIFY_BUILD_HOOK` (weekly rebuild so departed sailings and closed featured windows drop off without a commit) |
 
 ## Commands
 - `node build.js` — preview build (warnings only) + all four variants in `dist/variants/`
