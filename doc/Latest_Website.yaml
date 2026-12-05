@@ -370,3 +370,24 @@ session_update_2026_11_20:
     - "Visitor auto-reply email requires an email provider"
     - "Move functions/bundles/b0001.js out of functions/ (name collides with bundles.js)"
 
+session_update_2026_11_24_b:
+  featured_lineup_change:
+    decision: "Featured Cruise 1 (carib-7n-oasis) is the ONLY featured cruise. Alaska and Mediterranean removed from data, JSON-LD, FAQ, media kit, worksheet, tests."
+    switcher: "Rail beside the card (chips above it on mobile) swaps the visible panel between the lead cruise, any other cruise with active:true, and every hotelAirBundles entry. Controlled by bundles.json -> featuredSwitcher."
+    adding_a_cruise_later: "Add an entry to featuredCruises with active:true; it appears as a new switcher button automatically."
+    removed_with_cruises_2_3: ["featuredCruises entries", "JSON-LD TouristTrip nodes", "unused airport labels", "legacy bundles[] entries", "media-kit featured_bundles entries", "worksheet baseline rows"]
+
+session_update_2026_11_24_audit:
+  audit: "41 passes, 36 problems fixed (passes 39–41 clean); 2 more fixed while generating mock data; final state re-verified with 3 consecutive clean passes. Full log: doc/AUDIT_LOG.md"
+  architecture_changes:
+    - "Everything visible or machine-readable is now generated from data/bundles.json: head/meta, brand, tagline, About, FAQ, footer, JSON-LD graph, robots.txt, llms.txt, ai.json, media kit"
+    - "Launch gate scans every published file for [placeholders] and the .example domain"
+    - "Generated function data moved to generated/functions-data.json (outside functions/)"
+    - "New bundles.json sections: organization, crawlers; new site fields: tagline, description, pageTitle, socialDescription, ogImage"
+  mock_data:
+    featured_cruise: "wcarib-5n-azure-horizon — fictional line 'Azure Coast Cruises', ship 'Azure Horizon'; 5-night Western Caribbean from Tampa; anchor $1,014 (ocean view, 2 adults, from ATL); valid 2026-11-24 → 2026-12-22; sailings Jan 23 / Feb 20 / Mar 20, 2027"
+    hotel_air: "prices unchanged; validity rolled to the same 2026-11-24 → 2026-12-22 window"
+  still_open:
+    - "Client content: real business details, prices, founder photo, cruise images (img/featured/<id>.webp)"
+    - "Unsubstantiated marketing claims (10–20% savings, 'routinely price better', protected airfare) await client evidence — see worksheet"
+

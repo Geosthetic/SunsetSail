@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunset &amp; Sail Travel — Website Planning Worksheet v3.1</title>
+<style>
+  /* ===== Print-friendly base ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a1a2e;
+    line-height: 1.6;
+    margin: 0;
+    padding: 40px;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ===== Page header ===== */
+  .doc-header {
+    border-bottom: 3px solid #1a6b8e;
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+  }
+  .doc-header h1 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    color: #1a6b8e;
+  }
+  .doc-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+  }
+  .version-badge {
+    display: inline-block;
+    background: #d4a373;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  /* ===== Section styling ===== */
+  .section {
+    margin-bottom: 36px;
+    page-break-inside: avoid;
+  }
+  .section-number {
+    display: inline-block;
+    background: #1a6b8e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .section h2 {
+    font-size: 17px;
+    margin: 0 0 4px;
+    display: inline-block;
+    vertical-align: middle;
+    color: #1a1a2e;
+  }
+  .section .current-info {
+    font-size: 13px;
+    color: #555;
+    background: #f0f4f8;
+    border-left: 4px solid #1a6b8e;
+    padding: 10px 14px;
+    margin: 12px 0 16px;
+    border-radius: 0 4px 4px 0;
+  }
+  .section .current-info strong { color: #1a6b8e; }
+  .section .question-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+
+  /* ===== Input & write-space styles ===== */
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  input[type="text"]:focus,
+  textarea:focus {
+    outline: 2px solid #1a6b8e;
+    outline-offset: -1px;
+  }
+  /* Large textarea for handwriting room */
+  textarea.write-space {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 2.2;
+    border: 1px solid #bbb;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 31px,
+      #d0d8de 32px
+    );
+    background-size: 100% 32px;
+    background-attachment: local;
+    padding: 4px 8px;
+  }
+  textarea.write-space.short { min-height: 80px; }
+  textarea.write-space.tall  { min-height: 200px; }
+
+  /* Checkbox row */
+  .checkbox-group { margin: 10px 0 14px; }
+  .checkbox-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .checkbox-group input[type="checkbox"],
+  .checkbox-group input[type="radio"] {
+    margin-right: 8px;
+    transform: scale(1.3);
+  }
+
+  /* Radio group (inline) */
+  .radio-group { margin: 10px 0 14px; }
+  .radio-group label {
+    display: inline-block;
+    margin-right: 24px;
+    font-size: 14px;
+  }
+
+  /* Sub-label */
+  .sub-label {
+    font-size: 12px;
+    color: #888;
+    font-style: italic;
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* Divider between sections */
+  hr.divider {
+    border: none;
+    border-top: 1px dashed #ccc;
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  .doc-footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 2px solid #1a6b8e;
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+  }
+
+  /* ===== v2.2 ADDITIONS (additive only — nothing above changed) ===== */
+
+  /* Blocking-question marker */
+  .blocking-badge {
+    display: inline-block;
+    background: #b3261e;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  /* New sections get the sand accent so they're distinguishable */
+  .section-number.new-section { background: #d4a373; }
+
+  /* Stacked radio variant for long option labels */
+  .radio-group.stacked label {
+    display: block;
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+
+  /* Inline "specify" text input inside a checkbox group */
+  .specify-input { margin-top: 8px; }
+
+  /* ===== Print tweaks ===== */
+  @media print {
+    body { padding: 20px; }
+    .section { page-break-inside: avoid; }
+    textarea.write-space {
+      border: 1px solid #999;
+    }
+    input[type="text"],
+    textarea {
+      border: 1px solid #999;
+    }
+    .blocking-badge { border: 1px solid #7a1913; }
+  }
+
+  /* ===== v3.1 ADDITIONS ===== */
+  table.baseline { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 14px; }
+  table.baseline th, table.baseline td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.baseline th { background: #f0f4f8; font-size: 12px; }
+  table.baseline input[type="text"] { padding: 5px 6px; font-size: 13px; }
+  .note-removed { font-size: 12px; color: #666; }
+  @media print { table.baseline th { background: #eee !important; } }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>⚓ Sunset &amp; Sail Travel — Website Planning Worksheet <span class="version-badge">v3.1</span></h1>
+  <p>Print this form and fill it in by hand, or type directly into the fields. Return completed to your web developer.</p>
+</div>
+
+<div class="current-info">
+  <strong>How to read this form:</strong> Questions already settled in earlier rounds have been removed.
+  Sections 1–5 cover presentation and content choices. Sections 6–12 (marked in sand) cover commercial, legal, and operational decisions.
+  Questions tagged <span class="blocking-badge">Blocking</span> must be answered before the site can go live — pricing, compliance, and imagery depend on them.
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 1. REQUEST A QUOTE — FORM FIELDS ======================= -->
+<div class="section">
+  <span class="section-number">1</span>
+  <h2>Request a Quote — Form Fields</h2>
+  <div class="current-info"><strong>Already on the form:</strong> Full name · Email · Departure city/airport · Sailing or bundle interest · Number of travelers · Date flexibility · Cabin category · Air arrangement · Lodging preference · Notes · Privacy consent checkbox.</div>
+  <p class="question-label">Which of these extra fields do you want? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Phone number</label>
+    <label><input type="checkbox"> Preferred travel dates</label>
+    <label><input type="checkbox"> Budget range</label>
+    <label><input type="checkbox"> Traveler names</label>
+    <label><input type="checkbox"> Traveler dates of birth</label>
+    <label><input type="checkbox"> Party composition (adults, children, and children's ages)</label>
+    <label><input type="checkbox"> Preferred contact method and best time to reach you</label>
+    <label><input type="checkbox"> Other (specify below)</label>
+  </div>
+  <span class="sub-label">Collecting dates of birth through a web form raises the sensitivity of the data you hold. Most advisors ask for it later, once the client commits.</span>
+  <p class="question-label">If "Other," describe what's missing:</p>
+  <textarea class="write-space short" placeholder="List any additional fields or changes…"></textarea>
+  <p class="question-label">Budget range: the form currently offers fixed price bands. Should that field stay?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r1" value="0"> Remove it — the displayed prices already show what things cost</label>
+    <label><input type="radio" name="r1" value="1"> Keep it, and I'll give you new bands that match my current prices</label>
+    <label><input type="radio" name="r1" value="2"> Replace it with a free-text "what budget do you have in mind?"</label>
+  </div>
+  <span class="sub-label">The old bands no longer line up with the current featured prices.</span>
+  <p class="question-label">Departure airport on the form — dropdown or free text?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r2" value="0"> Dropdown of supported gateways (limits invalid entries)</label>
+    <label><input type="radio" name="r2" value="1"> Free text (accepts any city or airport)</label>
+    <label><input type="radio" name="r2" value="2"> Dropdown with an "other" free-text option</label>
+  </div>
+  <p class="question-label">Should one request be able to cover more than one sailing?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r3" value="0"> Yes — allow multiple selections</label>
+    <label><input type="radio" name="r3" value="1"> No — one sailing per request</label>
+  </div>
+  <p class="question-label">If a visitor ticks "this lodging type is required" and picks <em>motel</em>, can you actually arrange motel stays?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r4" value="0"> Yes — I have motel options to offer</label>
+    <label><input type="radio" name="r4" value="1"> Not yet — hide the motel choice until I do</label>
+    <label><input type="radio" name="r4" value="2"> Sometimes — I'll find one case by case</label>
+  </div>
+  <span class="sub-label">A "required" box is a promise to the visitor. We want it to match what you can deliver.</span>
+  <p class="question-label">What should the form promise the visitor? (e.g., "A real advisor replies within one business day.")</p>
+  <textarea class="write-space short" placeholder="Your promise statement…"></textarea>
+  <p class="question-label">What should the visitor see immediately after submitting?</p>
+  <textarea class="write-space short" placeholder="Confirmation message…"></textarea>
+  <p class="question-label">Should an automatic acknowledgement email be sent?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r5" value="0"> Yes</label>
+    <label><input type="radio" name="r5" value="1"> No — personal reply only</label>
+  </div>
+  <span class="sub-label">With Microsoft 365, this can be sent from your own mailbox. It needs your approval of the wording and one-time setup by your Microsoft 365 administrator.</span>
+  <p class="question-label">If yes, what should the acknowledgement email say?</p>
+  <textarea class="write-space short" placeholder="Email text…"></textarea>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 2. UPDATING YOUR SITE (YOUR EDITOR) ======================= -->
+<div class="section">
+  <span class="section-number">2</span>
+  <h2>Updating Your Site (Your Editor)</h2>
+  <div class="current-info"><strong>What we're building:</strong> a private page where you sign in and change prices, dates, and text yourself — no coding. You maintain all of it, so these answers are about making that quick.</div>
+  <p class="question-label">Which things should you be able to change yourself? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Cruise prices and their "as of / valid through" dates</label>
+    <label><input type="checkbox"> The adjustment amounts behind the live estimate (airport, cabin, hotel, etc.)</label>
+    <label><input type="checkbox"> Sail dates</label>
+    <label><input type="checkbox"> Which cruises are featured, and their order</label>
+    <label><input type="checkbox"> Hotel + airfare bundle prices</label>
+    <label><input type="checkbox"> FAQ answers</label>
+    <label><input type="checkbox"> Packing checklist items</label>
+    <label><input type="checkbox"> Your bio, photo, and contact details</label>
+    <label><input type="checkbox"> Privacy and legal wording</label>
+    <label><input type="checkbox"> Everything</label>
+  </div>
+  <span class="sub-label">Each adjustment amount is a number you would need to keep current. Choosing "everything" is possible but means more upkeep.</span>
+  <p class="question-label">Which time-savers would you like built into the editor? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Import prices from an Excel spreadsheet (you keep a simple rate card in Excel and upload it)</label>
+    <label><input type="checkbox"> A "reconfirm all prices" button: after you verify them, one click extends every valid-through date</label>
+    <label><input type="checkbox"> Highlight what changed since the last update, so you can double-check before publishing</label>
+    <label><input type="checkbox"> Percentage-based adjustments (e.g., balcony = a percentage of the cruise price) so fewer numbers need changing</label>
+    <label><input type="checkbox"> Shared airport surcharges, entered once and applied to every cruise</label>
+    <label><input type="checkbox"> A recurring Outlook calendar reminder for your price-refresh day</label>
+    <label><input type="checkbox"> Ask my host agency or suppliers whether a price feed or agent price sheet is available</label>
+  </div>
+  <span class="sub-label">You will maintain all prices and adjustments yourself. These options reduce how many numbers you type and how often.</span>
+  <p class="question-label">How many people will sign in to edit?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r6" value="0"> Just me</label>
+    <label><input type="radio" name="r6" value="1"> 2–3 people</label>
+    <label><input type="radio" name="r6" value="2"> More than 3</label>
+  </div>
+  <p class="question-label">How should you sign in?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r7" value="0"> A link emailed to me (no password)</label>
+    <label><input type="radio" name="r7" value="1"> Google account</label>
+    <label><input type="radio" name="r7" value="2"> Username and password</label>
+    <label><input type="radio" name="r7" value="3"> No preference</label>
+  </div>
+  <p class="question-label">Which device will you mostly use to edit?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r8" value="0"> Computer</label>
+    <label><input type="radio" name="r8" value="1"> Phone or tablet</label>
+    <label><input type="radio" name="r8" value="2"> Both</label>
+  </div>
+  <p class="question-label">How often do you expect to update prices?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r9" value="0"> Weekly</label>
+    <label><input type="radio" name="r9" value="1"> Every two weeks</label>
+    <label><input type="radio" name="r9" value="2"> Monthly</label>
+    <label><input type="radio" name="r9" value="3"> Only when something changes</label>
+  </div>
+  <p class="question-label">Should a price change be reviewed before it goes live?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r10" value="0"> Yes — show me a private preview and wait for my approval</label>
+    <label><input type="radio" name="r10" value="1"> Yes — someone else must approve</label>
+    <label><input type="radio" name="r10" value="2"> No — publish immediately</label>
+  </div>
+  <p class="question-label">If you want to undo a change, how should that work?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r11" value="0"> One-click "restore previous version"</label>
+    <label><input type="radio" name="r11" value="1"> Ask the developer</label>
+    <label><input type="radio" name="r11" value="2"> Not needed</label>
+  </div>
+  <p class="question-label">How do you want to be reminded that prices are about to expire? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Email</label>
+    <label><input type="checkbox"> SMS / text message</label>
+    <label><input type="checkbox"> Shown inside the editor only</label>
+    <label><input type="checkbox"> No reminders — I'll check manually</label>
+  </div>
+  <span class="sub-label">Email and an on-screen warning are straightforward. Text messages need an extra service.</span>
+  <p class="question-label">Which email address should receive expiry reminders?</p>
+  <input type="email" placeholder="name@example.com">
+  <p class="question-label">Which sections should be locked so they can't be changed by accident? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Pricing and featured cruises</label>
+    <label><input type="checkbox"> Legal, privacy, and registration text</label>
+    <label><input type="checkbox"> Contact details and business information</label>
+    <label><input type="checkbox"> Page structure and navigation</label>
+    <label><input type="checkbox"> None — everything editable</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 3. BLOG & MULTIMEDIA FEATURES ======================= -->
+<div class="section">
+  <span class="section-number">3</span>
+  <h2>Blog & Multimedia Features</h2>
+  <div class="current-info"><strong>Developer note:</strong> The site is currently a single page. A blog is a separate piece of work and would be quoted on its own.</div>
+  <p class="question-label">Would you like a blog section?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r12" value="0"> Yes — I want to publish articles regularly</label>
+    <label><input type="radio" name="r12" value="1"> Maybe later — leave room for it</label>
+    <label><input type="radio" name="r12" value="2"> No — not needed</label>
+  </div>
+  <p class="question-label">If yes, what content types?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Written articles (destination guides, packing tips, cruise advice)</label>
+    <label><input type="checkbox"> Photo galleries</label>
+    <label><input type="checkbox"> YouTube video embeds</label>
+    <label><input type="checkbox"> Video playlists</label>
+  </div>
+  <p class="question-label">Where should videos appear?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Prominent video on the homepage</label>
+    <label><input type="checkbox"> Pop-up when a thumbnail is clicked</label>
+    <label><input type="checkbox"> Inside a specific section</label>
+    <label><input type="checkbox"> Other (specify below)</label>
+  </div>
+  <input type="text" placeholder="If other…">
+  <p class="question-label">Author byline on posts?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r13" value="0"> Business name</label>
+    <label><input type="radio" name="r13" value="1"> Personal name</label>
+    <label><input type="radio" name="r13" value="2"> Both</label>
+  </div>
+  <p class="question-label">Newsletter signup on posts?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r14" value="0"> Yes</label>
+    <label><input type="radio" name="r14" value="1"> No</label>
+  </div>
+  <span class="sub-label">Collecting email addresses for a newsletter has its own consent rules (see section 6).</span>
+  <p class="question-label">Who writes the content?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> You, personally</label>
+    <label><input type="checkbox"> A hired writer or contractor</label>
+    <label><input type="checkbox"> AI-assisted drafts that you edit</label>
+    <label><input type="checkbox"> A mix of the above</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 4. COLOR THEME ======================= -->
+<div class="section">
+  <span class="section-number">4</span>
+  <h2>Color Theme</h2>
+  <div class="current-info"><strong>Developer note:</strong> The site's layout options are already chosen. This section is only about colors.</div>
+  <p class="question-label">Do you want more than one color theme (seasonal or promotional)?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r15" value="0"> Yes — I want theme switching</label>
+    <label><input type="radio" name="r15" value="1"> No — one consistent brand palette</label>
+  </div>
+  <p class="question-label">If yes, how should themes change?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Visitor clicks a toggle</label>
+    <label><input type="checkbox"> Automatically by season or schedule</label>
+    <label><input type="checkbox"> I switch it for promotions or holidays</label>
+  </div>
+  <p class="question-label">Which palettes should be prepared?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Sand & Sea (current)</label>
+    <label><input type="checkbox"> Sunset (orange/teal)</label>
+    <label><input type="checkbox"> Midnight Cruise (navy/gold)</label>
+    <label><input type="checkbox"> Tropical Paradise (turquoise/fuchsia)</label>
+    <label><input type="checkbox"> Custom (describe below)</label>
+  </div>
+  <input type="text" placeholder="Custom palette description…">
+  <p class="question-label">Should the site follow the visitor's light/dark device setting?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r16" value="0"> Yes — follow the device</label>
+    <label><input type="radio" name="r16" value="1"> No — always use the brand palette</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 5. AI & SEARCH OPTIMIZATION ======================= -->
+<div class="section">
+  <span class="section-number">5</span>
+  <h2>AI & Search Optimization</h2>
+  <div class="current-info"><strong>Why it matters:</strong> Travelers increasingly ask AI assistants (ChatGPT, Claude, Google AI Overviews, Perplexity) for recommendations. These answers set how your site presents itself to them.</div>
+  <p class="question-label">Which content or services should AI assistants highlight about you?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">Should AI companies be allowed to <em>train</em> their models on your site, or only <em>retrieve</em> it to answer questions?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r17" value="0"> Allow both training and retrieval</label>
+    <label><input type="radio" name="r17" value="1"> Retrieval only — no model training</label>
+    <label><input type="radio" name="r17" value="2"> Block AI crawlers entirely</label>
+  </div>
+  <span class="sub-label">Blocking entirely removes you from AI-assistant answers. Retrieval-only keeps you visible while declining training.</span>
+  <p class="question-label">Should AI assistants be able to submit a quote request on a visitor's behalf?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r18" value="0"> Yes — you still review every request before anything is booked</label>
+    <label><input type="radio" name="r18" value="1"> No — humans only</label>
+  </div>
+  <p class="question-label">Would you like AI assistants to be able to look up your current prices and sailings directly (a live connection, not just reading the page)?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r19" value="0"> Yes — from launch</label>
+    <label><input type="radio" name="r19" value="1"> Later, after the site is live</label>
+    <label><input type="radio" name="r19" value="2"> No</label>
+  </div>
+  <span class="sub-label">Prices an assistant sees will always carry the same "as of / valid through" dates, and expired prices are never shown.</span>
+  <p class="question-label">What should AI never say about your business?</p>
+  <textarea class="write-space short" placeholder="e.g., never promise a price, never say &quot;cheapest&quot;…"></textarea>
+  <p class="question-label">How should AI credit you when it quotes your content?</p>
+  <input type="text" placeholder="e.g., &quot;According to Sunset &amp; Sail Travel…&quot;">
+  <p class="question-label">Do you want to be listed in AI directories or agent registries?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r20" value="0"> Yes — wherever eligible</label>
+    <label><input type="radio" name="r20" value="1"> No — organic discovery only</label>
+  </div>
+  <p class="question-label">Which search phrases would you most like to appear for?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 6. PRIVACY, DATA & COMPLIANCE ======================= -->
+<div class="section">
+  <span class="section-number new-section">6</span>
+  <h2>Privacy, Data & Compliance</h2>
+  <div class="current-info"><strong>Goal:</strong> Handle quote-form data securely and transparently, and know which laws apply to the travelers you serve.</div>
+  <p class="question-label">Which privacy rules apply to your customers? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> CCPA/CPRA (California)</label>
+    <label><input type="checkbox"> Other U.S. state privacy laws</label>
+    <label><input type="checkbox"> Not sure — needs review</label>
+  </div>
+  <span class="sub-label">This site serves U.S. travelers only. Your developer is not a lawyer, so please confirm with your host agency or counsel.</span>
+  <p class="question-label">Where should quote requests be delivered? (Check all that apply) <span class="blocking-badge">Blocking</span></p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Email to my Microsoft 365 / Outlook mailbox (no per-submission fee)</label>
+    <label><input type="checkbox"> A shared mailbox such as quotes@ (a Microsoft 365 shared mailbox)</label>
+    <label><input type="checkbox"> An Excel or SharePoint list</label>
+    <label><input type="checkbox"> A Microsoft Teams channel notification</label>
+    <label><input type="checkbox"> A third-party form service such as Formspree (free tier is limited; monthly fee above it)</label>
+    <label><input type="checkbox"> A CRM or booking system (name it below)</label>
+    <label><input type="checkbox"> Not decided yet</label>
+  </div>
+  <span class="sub-label">Without a delivery destination, the form falls back to opening the visitor's email program.</span>
+  <input type="text" placeholder="Name of the CRM or shared mailbox address…">
+  <p class="question-label">Who administers your Microsoft 365 account (or is your IT contact)? The site needs a one-time authorization to send mail from your mailbox. <span class="blocking-badge">Blocking</span></p>
+  <input type="text" placeholder="Name and email of the administrator">
+  <p class="question-label">How long should quote data be kept?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r21" value="0"> 30 days</label>
+    <label><input type="radio" name="r21" value="1"> 90 days</label>
+    <label><input type="radio" name="r21" value="2"> 1 year</label>
+    <label><input type="radio" name="r21" value="3"> Manual deletion only</label>
+  </div>
+  <p class="question-label">Consent checkbox wording — review or edit:</p>
+  <textarea class="write-space short" placeholder="I consent to Sunset &amp; Sail Travel storing and using the information I&#x27;ve provided…"></textarea>
+  <p class="question-label">Do you want a full privacy policy page, or is the consent checkbox sufficient?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r22" value="0"> Full privacy policy page</label>
+    <label><input type="radio" name="r22" value="1"> Consent checkbox only</label>
+    <label><input type="radio" name="r22" value="2"> Both</label>
+  </div>
+  <p class="question-label">What should happen if there is a data breach? Who do we contact?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">Are you registered as a seller of travel, and in which states? <span class="blocking-badge">Blocking</span></p>
+  <textarea class="write-space short" placeholder="List states and registration numbers…"></textarea>
+  <span class="sub-label">A business address in Florida triggers an annual FDACS registration requirement unless an exemption applies. Other states have their own rules.</span>
+  <p class="question-label">Do you operate under a host agency's registration? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r23" value="0"> Yes — under a host agency's number</label>
+    <label><input type="radio" name="r23" value="1"> No — registered independently</label>
+    <label><input type="radio" name="r23" value="2"> Not sure — needs review</label>
+  </div>
+  <p class="question-label">Who is your host agency, and who is their compliance contact?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">The advisor service fee is charged on every booking and included in the displayed price. Has your host agency confirmed in writing that you may charge it? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r24" value="0"> Yes — confirmed in writing</label>
+    <label><input type="radio" name="r24" value="1"> No — not asked yet</label>
+    <label><input type="radio" name="r24" value="2"> My arrangement doesn't restrict fees</label>
+    <label><input type="radio" name="r24" value="3"> Not sure</label>
+  </div>
+  <span class="sub-label">Some host-agency exemption arrangements prohibit service or consultation fees. This should be settled before any price goes live.</span>
+  <p class="question-label">What is the fee: a flat amount or a percentage, and how much? <span class="blocking-badge">Blocking</span></p>
+  <input type="text" placeholder="e.g., $75 flat per booking, or 5% of the total">
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 7. PRICING MODEL ======================= -->
+<div class="section">
+  <span class="section-number new-section">7</span>
+  <h2>Pricing Model</h2>
+  <div class="current-info"><strong>How it works:</strong> Each cruise shows one "from" price tied to one set of conditions, and the estimate adjusts as the visitor picks options. This section confirms those conditions.</div>
+  <p class="question-label">Which conditions define the "from" price for the featured cruise? <span class="blocking-badge">Blocking</span></p>
+  <table class="baseline"><tr><th>Cruise</th><th>Departure airport</th><th>Cabin category</th><th>Occupancy</th></tr><tr><td>7-Night Eastern Caribbean — Oasis of the Seas</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr></table>
+  <span class="sub-label">Example: Miami (MIA), interior cabin, two adults sharing. The current figures are placeholders and must be replaced with real ones.</span>
+  <p class="question-label">How long should <em>the price shown on the website</em> stay valid before it must be refreshed? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group">
+    <label><input type="radio" name="r25" value="0"> 14 days</label>
+    <label><input type="radio" name="r25" value="1"> 30 days</label>
+    <label><input type="radio" name="r25" value="2"> Other — specify below</label>
+  </div>
+  <input type="text" placeholder="If other…">
+  <p class="question-label">How long should <em>a written offer</em> from you stay valid once you send it?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r26" value="0"> 3 days</label>
+    <label><input type="radio" name="r26" value="1"> 7 days</label>
+    <label><input type="radio" name="r26" value="2"> 14 days</label>
+    <label><input type="radio" name="r26" value="3"> Varies by supplier — I'll state it in each offer</label>
+  </div>
+  <span class="sub-label">This is separate from the website price.</span>
+  <p class="question-label">The live estimate currently adjusts for: departure airport, date flexibility, air arrangement, cabin, occupancy, and pre-cruise hotel nights. Which of these should <em>also</em> be priced? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Post-cruise hotel nights</label>
+    <label><input type="checkbox"> Shore excursions or destination tickets</label>
+    <label><input type="checkbox"> Travel insurance</label>
+    <label><input type="checkbox"> Rental car</label>
+    <label><input type="checkbox"> None — keep them for the written offer</label>
+  </div>
+  <span class="sub-label">Your marketing copy mentions car rentals and tickets, but they are not part of the estimate today.</span>
+  <p class="question-label">Which factors should stay hidden until the written offer?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 8. BOOKING, PAYMENT & FULFILLMENT ======================= -->
+<div class="section">
+  <span class="section-number new-section">8</span>
+  <h2>Booking, Payment & Fulfillment</h2>
+  <div class="current-info"><strong>Why it matters:</strong> The website collects requests; you close the bookings. Your real process becomes the wording on the form and confirmation messages.</div>
+  <p class="question-label">What happens after you receive a quote request? List your actual steps.</p>
+  <textarea class="write-space tall" placeholder=""></textarea>
+  <p class="question-label">How do you deliver the written offer?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Plain email</label>
+    <label><input type="checkbox"> A formatted PDF</label>
+    <label><input type="checkbox"> A booking or proposal link</label>
+    <label><input type="checkbox"> A phone call, then email</label>
+  </div>
+  <p class="question-label">How do clients pay?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r27" value="0"> Directly to the supplier or cruise line</label>
+    <label><input type="radio" name="r27" value="1"> Through your invoice</label>
+    <label><input type="radio" name="r27" value="2"> A payment processor on your site</label>
+    <label><input type="radio" name="r27" value="3"> A mix of the above</label>
+  </div>
+  <p class="question-label">Do you take a deposit, and when is the balance due?</p>
+  <input type="text" placeholder="">
+  <p class="question-label">What is your cancellation and refund policy?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">Should the website take payments, or is that handled offline?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r28" value="0"> Accept payments online</label>
+    <label><input type="radio" name="r28" value="1"> Handle offline</label>
+  </div>
+  <p class="question-label">What is your realistic time to a first reply?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r29" value="0"> Same business day</label>
+    <label><input type="radio" name="r29" value="1"> Within 1 business day</label>
+    <label><input type="radio" name="r29" value="2"> Within 2 business days</label>
+    <label><input type="radio" name="r29" value="3"> Varies by season</label>
+  </div>
+  <span class="sub-label">This figure is printed on the site, in the form confirmation, and in the files AI assistants read. It must match reality.</span>
+  <p class="question-label">Should a follow-up reminder be sent if a client hasn't replied after a few days?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r30" value="0"> Yes</label>
+    <label><input type="radio" name="r30" value="1"> No</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 9. LEGAL, REGISTRATION & INSURANCE ======================= -->
+<div class="section">
+  <span class="section-number new-section">9</span>
+  <h2>Legal, Registration & Insurance</h2>
+  <div class="current-info"><strong>Why it matters:</strong> Several states regulate how travel is sold and advertised, and some answers change what the site may display.</div>
+  <p class="question-label">Every featured bundle lists travel insurance as included. Do you sell travel insurance yourself, or refer clients to a provider? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r31" value="0"> I sell it, and I'm licensed in my state</label>
+    <label><input type="radio" name="r31" value="1"> I refer clients to a provider</label>
+    <label><input type="radio" name="r31" value="2"> No — remove "travel insurance" from the bundles</label>
+    <label><input type="radio" name="r31" value="3"> Not sure — needs review</label>
+  </div>
+  <p class="question-label">Do you carry errors-and-omissions or professional liability insurance?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r32" value="0"> Yes</label>
+    <label><input type="radio" name="r32" value="1"> No</label>
+    <label><input type="radio" name="r32" value="2"> Not sure</label>
+  </div>
+  <p class="question-label">Do you need a terms-of-service page?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r33" value="0"> Yes</label>
+    <label><input type="radio" name="r33" value="1"> No</label>
+  </div>
+  <p class="question-label">Should the footer show your registration number(s)?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r34" value="0"> Yes — required in some states</label>
+    <label><input type="radio" name="r34" value="1"> No</label>
+  </div>
+  <p class="question-label">Do you have written supplier agreements that restrict how prices may be displayed? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r35" value="0"> Yes — I'll provide the terms</label>
+    <label><input type="radio" name="r35" value="1"> No restrictions I'm aware of</label>
+    <label><input type="radio" name="r35" value="2"> Not sure — please flag for review</label>
+  </div>
+  <p class="question-label">Which of these statements can you back up in writing with a cruise line or your host agency? (Check all that apply)</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Protected-airfare rebooking if flights are delayed</label>
+    <label><input type="checkbox"> Missed-ship protection</label>
+    <label><input type="checkbox"> Bundling saves 10–20% versus booking separately</label>
+    <label><input type="checkbox"> Bundled components "routinely price better" than booking each piece alone</label>
+    <label><input type="checkbox"> Price-drop monitoring</label>
+    <label><input type="checkbox"> Delay-protection guidance</label>
+    <label><input type="checkbox"> None of these yet</label>
+  </div>
+  <span class="sub-label">Claims you can't substantiate will be removed from the site and from AI-readable files.</span>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 10. FEATURED CRUISES & MERCHANDISING ======================= -->
+<div class="section">
+  <span class="section-number new-section">10</span>
+  <h2>Featured Cruises & Merchandising</h2>
+  <div class="current-info"><strong>Why it matters:</strong> The featured-cruise area replaces the homepage banner. It shows one lead cruise, with buttons to switch to other bundles. These answers set what imagery we may use and how the lineup changes.</div>
+  <p class="question-label">How often will you change the featured lineup?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r37" value="0"> Weekly</label>
+    <label><input type="radio" name="r37" value="1"> Every two weeks</label>
+    <label><input type="radio" name="r37" value="2"> Monthly</label>
+    <label><input type="radio" name="r37" value="3"> Seasonally</label>
+    <label><input type="radio" name="r37" value="4"> Only when I choose</label>
+  </div>
+  <p class="question-label">Do you have the right to use supplier photography? <span class="blocking-badge">Blocking</span></p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r38" value="0"> Supplier images — rights confirmed in writing</label>
+    <label><input type="radio" name="r38" value="1"> My own photography</label>
+    <label><input type="radio" name="r38" value="2"> Licensed stock imagery</label>
+    <label><input type="radio" name="r38" value="3"> Not sure — please advise</label>
+  </div>
+  <span class="sub-label">Cruise lines actively police their marketing imagery. Rights should be confirmed before publishing.</span>
+  <p class="question-label">Which cruise lines or ships do you most want to promote?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">Cruise-line air programs have rules (e.g., limited departure airports, not combinable with promotions). Who confirms these are current for each sailing?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r39" value="0"> I do, when I update prices</label>
+    <label><input type="radio" name="r39" value="1"> My host agency or supplier rep</label>
+    <label><input type="radio" name="r39" value="2"> Not sure</label>
+  </div>
+  <span class="sub-label">These rules appear on the site next to the price.</span>
+  <p class="question-label">How far ahead should sail dates be listed?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r40" value="0"> Next 3 months</label>
+    <label><input type="radio" name="r40" value="1"> Next 6 months</label>
+    <label><input type="radio" name="r40" value="2"> Next 12 months</label>
+    <label><input type="radio" name="r40" value="3"> Only the dates I choose</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 11. MEASUREMENT & SUCCESS ======================= -->
+<div class="section">
+  <span class="section-number new-section">11</span>
+  <h2>Measurement & Success</h2>
+  <div class="current-info"><strong>Why it matters:</strong> Knowing what "working" looks like lets us set up reporting from the start.</div>
+  <p class="question-label">What does success look like in the first 90 days?</p>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Quote requests submitted</label>
+    <label><input type="checkbox"> Phone calls received</label>
+    <label><input type="checkbox"> Confirmed bookings</label>
+    <label><input type="checkbox"> Visitors and visibility</label>
+    <label><input type="checkbox"> A mix (specify below)</label>
+  </div>
+  <input type="text" placeholder="If a mix…">
+  <p class="question-label">Do you want analytics installed?</p>
+  <div class="radio-group stacked">
+    <label><input type="radio" name="r41" value="0"> Yes — standard analytics</label>
+    <label><input type="radio" name="r41" value="1"> Yes — privacy-focused analytics only</label>
+    <label><input type="radio" name="r41" value="2"> No analytics</label>
+  </div>
+  <span class="sub-label">Standard analytics may require a cookie notice for some visitors.</span>
+  <p class="question-label">Should we track which featured cruise gets the most clicks?</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r42" value="0"> Yes</label>
+    <label><input type="radio" name="r42" value="1"> No</label>
+  </div>
+  <p class="question-label">Reporting:</p>
+  <div class="radio-group">
+    <label><input type="radio" name="r43" value="0"> Monthly report</label>
+    <label><input type="radio" name="r43" value="1"> Quarterly is enough</label>
+    <label><input type="radio" name="r43" value="2"> A live dashboard only</label>
+    <label><input type="radio" name="r43" value="3"> None</label>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 12. CONTENT ONLY YOU CAN PROVIDE ======================= -->
+<div class="section">
+  <span class="section-number new-section">12</span>
+  <h2>Content Only You Can Provide</h2>
+  <div class="current-info"><strong>Check each item you will supply.</strong> The site cannot launch while any of these are still placeholders.</div>
+  <div class="checkbox-group">
+    <label><input type="checkbox"> Your full name, short bio, and professional headshot</label>
+    <label><input type="checkbox"> Credentials: host agency, CLIA level, seller-of-travel registration numbers</label>
+    <label><input type="checkbox"> Logo files</label>
+    <label><input type="checkbox"> Cruise photos you have the right to use</label>
+    <label><input type="checkbox"> Your phone number, public email, privacy email, and business address</label>
+    <label><input type="checkbox"> Your real website domain name</label>
+    <label><input type="checkbox"> Current prices, as-of and valid-through dates for each featured cruise</label>
+    <label><input type="checkbox"> Answers for the FAQ, reviewed by you</label>
+    <label><input type="checkbox"> Any edits to the packing checklist</label>
+  </div>
+  <p class="question-label">Anything you can't provide yet, and when you expect to?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+</div>
+
+<hr class="divider">
+
+<!-- ======================= 13. FINAL NOTES ======================= -->
+<div class="section">
+  <span class="section-number">13</span>
+  <h2>Final Notes for Developer</h2>
+  <p class="question-label">Any other considerations, constraints, or preferences?</p>
+  <textarea class="write-space tall" placeholder=""></textarea>
+  <p class="question-label">Anything in this worksheet you're unsure about and want to discuss first?</p>
+  <textarea class="write-space short" placeholder=""></textarea>
+  <p class="question-label">Completed by / date:</p>
+  <input type="text">
+</div>
+
+<div class="doc-footer">
+  Sunset &amp; Sail Travel — Website Planning Worksheet v3.1 · © 2026<br>
+  Print or save as PDF, complete, and return to your web developer.<br>
+  Questions marked Blocking must be answered before the site goes live.
+</div>
+
+</body>
+</html>

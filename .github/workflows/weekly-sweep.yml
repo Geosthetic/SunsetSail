@@ -23,8 +23,6 @@ jobs:
       # closes it when everything is fresh again.
       - name: Upsert rolling issue
         uses: actions/github-script@v7
-        env:
-          LEVEL: ${{ steps.status.outputs.level }}
         with:
           script: |
             const fs = require('fs');
@@ -42,6 +40,7 @@ jobs:
               '',
               '**To refresh:** edit `data/bundles.json` — set each price, `asOf` and `expires` — then commit.',
               s.level === 'T-0' ? '**Prices have expired: the site shows "Request current pricing" and production builds fail until refreshed.**' : '',
+              (s.windowsClosing || []).length ? '\n**Featured window closing:** ' + s.windowsClosing.map(w => `${w.id} (ends ${w.windowEnds}, ${w.daysLeft} day(s))`).join(', ') + ' — push a commit or trigger a deploy after it ends so the page drops it.' : '',
               s.mockData ? '\n⚠️ `mockData` is still true.' : ''
             ].join('\n');
             if (s.level === 'ok') {
@@ -54,6 +53,14 @@ jobs:
             } else {
               await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: [labels[s.level]] });
             }
+
+      # Rebuild the static site weekly so departed sail dates and closed featured windows
+      # drop off even when nobody commits. Set the NETLIFY_BUILD_HOOK secret to enable.
+      - name: Trigger weekly rebuild
+        if: ${{ env.NETLIFY_BUILD_HOOK != '' }}
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: curl -fsS -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
 
       # Urgent / expired → optional webhook ping (set the ALERT_WEBHOOK_URL secret to enable)
       - name: Webhook ping
