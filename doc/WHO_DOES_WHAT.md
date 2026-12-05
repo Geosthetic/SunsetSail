@@ -1,7 +1,7 @@
 # Who does what
 
 ## Client (business owner) — edit ONE file: `data/bundles.json`
-Everything visitors and AI assistants see is generated from this file. A production build refuses to deploy while any `[…]` placeholder or the `.example` domain remains anywhere in what it publishes.
+Everything visitors and AI assistants see is generated from this file. A production build refuses to deploy while any `[…]` placeholder or the `.example` domain remains anywhere in what it publishes. (While the client is reviewing the mock-data site, the developer runs it in private review mode, which switches that check off and hides the site from search engines; see *Private review mode* below. The check applies again at launch.)
 
 | Section | What you enter |
 |---|---|
@@ -22,11 +22,11 @@ Everything visitors and AI assistants see is generated from this file. A product
 | `crawlers` | `aiPolicy`: `allow` (AI assistants may read and learn from the site) or `block`. Generates `robots.txt` |
 | `build.productionVariant` | `hero`: `band` or `hero`; `airBadge`: `true`/`false` |
 
-**Files you supply (not in `bundles.json`):** the founder photo at the path in `founder.photoUrl` and each cruise image at `featuredCruises[].image.src` (e.g. `img/featured/<id>.webp`). Until they exist the build warns and the page shows placeholders.
+**Files you supply (not in `bundles.json`):** the founder photo at the path in `founder.photoUrl` (e.g. `assets/founder-headshot.jpg`), the logo at `organization.logoUrl` (`assets/logo.png`), the share-preview image at `site.ogImage` (`assets/og-featured-cruise.jpg`), and each cruise image at `featuredCruises[].image.src` (e.g. `img/featured/<id>.webp`). Each path must match what `bundles.json` says. Until the files exist the build warns and the page shows placeholders. The mock data currently uses one of the stock photos already in `img/featured/`; replace it with the cruise line's own photo, with rights confirmed.
 
 **Every ~14 days:** the weekly sweep opens/updates one GitHub issue titled "Price refresh due".
 Update prices + `asOf` + `expires` in `data/bundles.json`, commit. The site rebuilds itself.
-**If you do nothing:** on the expiry date prices disappear and buttons read "Request current pricing". Production builds refuse to deploy.
+**If you do nothing:** on the expiry date prices disappear and buttons read "Request current pricing". After launch, production builds refuse to deploy with an expired price.
 **Featured window ending:** the issue also lists featured cruises whose `activeWindow` closes within 14 days. A static site drops them at its next deploy, so commit (or trigger a deploy) after the window ends.
 
 Client also supplies (outside the code): host-agency / CLIA / seller-of-travel registration details, supplier photo rights, and the decision on the service fee vs. the host agency's exemption rules.
@@ -38,15 +38,18 @@ Client also supplies (outside the code): host-agency / CLIA / seller-of-travel r
 | Page, styles, behaviour | `index.html` (template with `BUILD:` markers), `style.css`, `script.js` |
 | API | `functions/bundles.js`, `functions/quote-requests.js`, `netlify.toml` |
 | Generated on every build — never hand-edit | `dist/` (page, `llms.txt`, `ai.json`, `media-kit.json`, `robots.txt`, `sitemap.xml`, JSON-LD) and `generated/` (data bundled into the functions) |
+| Private review mode | `netlify.toml` has a `[context.production.environment]` block setting `REVIEW_BUILD = "true"`. While it is there, the production build skips the launch gate, and every page is `noindex` with a `robots.txt` that disallows all crawlers, so the client can review mock data at the real address (not password-protected: anyone with the link can open it). **At launch: delete that block**, replace the mock data and set `mockData` to `false`. If the flag is left on after `mockData` is `false`, the build prints a warning |
 | Automation | `.github/workflows/ci.yml`, `weekly-sweep.yml`, `scripts/price-status.js` |
 | Tests | `tests/e2e.py` (browser test; serve `dist/` on port 8765 and pass a date inside the price window) |
-| Audit history | `doc/AUDIT_LOG.md` |
+| Audit history | `doc/AUDIT_LOG.md` (40 entries) |
+| Guides | `doc/on_Github.odt`, `doc/on_Netlify.odt`, `doc/on_Other_Platforms_and_Software.odt` (setup and workflow), plus the Project Directory Map |
 | Secrets / env (Netlify) | Microsoft 365 delivery: `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_SENDER`, optional `QUOTE_TO`. Or generic: `QUOTE_WEBHOOK_URL`. |
 | Secrets (GitHub, optional) | `ALERT_WEBHOOK_URL` (urgent price alerts), `NETLIFY_BUILD_HOOK` (weekly rebuild so departed sailings and closed featured windows drop off without a commit) |
 
 ## Commands
 - `node build.js` — preview build (warnings only) + all four variants in `dist/variants/`
-- `node build.js --mode=production` — launch gate (this is what Netlify runs)
+- `node build.js --mode=production` — launch gate (this is what Netlify runs; with `REVIEW_BUILD=true` set, the gate is off and the site is private)
+- `npm run build`, `npm run build:production`, `npm run check`, `npm run price-status` — shortcuts for the commands above and `scripts/price-status.js`
 - `node build.js --now=YYYY-MM-DD` — build as if it were that date (testing price windows)
 
 ## Microsoft 365 quote delivery (one-time, done by the client's M365 administrator)
