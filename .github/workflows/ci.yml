@@ -7,8 +7,8 @@ jobs:
   validate:           # always required: schema, arithmetic, labels, JSON-LD sync
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: node build.js --mode=preview
       - run: node --check script.js
@@ -20,7 +20,7 @@ jobs:
     # After launch, set it and this job becomes a hard failure.
     continue-on-error: ${{ vars.LAUNCH_READY != 'true' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: node build.js --mode=production
